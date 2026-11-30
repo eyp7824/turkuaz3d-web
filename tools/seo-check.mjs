@@ -1,6 +1,7 @@
 // SEO lint for Turkuaz 3D: protect editorial titles, canonical URLs and meta descriptions.
 import {readFileSync} from 'node:fs';
 const pages=[
+['hizmetler/elektronik-kutu-muhafaza-3d-baski/index.html','https://turkuaz3d.com/hizmetler/elektronik-kutu-muhafaza-3d-baski/'],
 ['index.html','https://turkuaz3d.com/'],
 ['blog/index.html','https://turkuaz3d.com/blog/'],
 ['blog/3d-baskida-malzeme-secimi/index.html','https://turkuaz3d.com/blog/3d-baskida-malzeme-secimi/'],
