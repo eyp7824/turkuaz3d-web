@@ -21,6 +21,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "data" / "google-reviews.json"
+HOURS_OUTPUT = ROOT / "data" / "business-hours.json"
 GOOGLE_MY_BUSINESS = "https://mybusiness.googleapis.com/v4"
 ACCOUNT_MANAGEMENT = "https://mybusinessaccountmanagement.googleapis.com/v1"
 BUSINESS_INFORMATION = "https://mybusinessbusinessinformation.googleapis.com/v1"
@@ -148,6 +149,72 @@ def fetch_reviews(token: str, location_name: str) -> dict:
     }
 
 
+def _time(value: dict | None) -> str:
+    value = value or {}
+    return f"{int(value.get('hours', 0)):02d}:{int(value.get('minutes', 0)):02d}"
+
+
+def _date(value: dict | None) -> str:
+    value = value or {}
+    try:
+        return f"{int(value['year']):04d}-{int(value['month']):02d}-{int(value['day']):02d}"
+    except (KeyError, TypeError, ValueError):
+        return ""
+
+
+def normalize_hours(info: dict) -> dict:
+    """Turn Business Information API hours into a small credential-free JSON structure."""
+    regular = []
+    for period in (info.get("regularHours") or {}).get("periods", []):
+        regular.append({
+            "open_day": period.get("openDay", ""), "open": _time(period.get("openTime")),
+            "close_day": period.get("closeDay", period.get("openDay", "")), "close": _time(period.get("closeTime")),
+        })
+    special = []
+    for period in (info.get("specialHours") or {}).get("specialHourPeriods", []):
+        start = _date(period.get("startDate"))
+        if not start:
+            continue
+        special.append({
+            "start": start, "end": _date(period.get("endDate")) or start,
+            "closed": bool(period.get("closed")),
+            "open": _time(period.get("openTime")) if period.get("openTime") else "",
+            "close": _time(period.get("closeTime")) if period.get("closeTime") else "",
+        })
+    status = (info.get("openInfo") or {}).get("status", "")
+    return {"source": "Google Business Profile", "open_status": status,
+            "regular_hours": regular, "special_hours": special}
+
+
+def fetch_hours(token: str, location_name: str) -> dict:
+    location_id = location_name.split("/locations/")[-1]
+    url = with_query(f"{BUSINESS_INFORMATION}/locations/{location_id}",
+                     readMask="regularHours,specialHours,openInfo")
+    return normalize_hours(request_json(url, token=token))
+
+
+def save_hours(token: str, location: str) -> None:
+    """Hours are optional: a failure here must never break the reviews sync."""
+    try:
+        fresh = fetch_hours(token, location)
+    except (urllib.error.URLError, ValueError, KeyError, OSError, json.JSONDecodeError) as error:
+        print(f"Business hours could not be synchronized ({type(error).__name__}); keeping previous file.", file=sys.stderr)
+        return
+    if not fresh["regular_hours"]:
+        print("Business hours response was empty; keeping previous file.", file=sys.stderr)
+        return
+    if HOURS_OUTPUT.exists():
+        previous = json.loads(HOURS_OUTPUT.read_text(encoding="utf-8"))
+        previous.pop("synced_at", None)
+        if previous == fresh:
+            print("Business hours unchanged.")
+            return
+    fresh["synced_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    HOURS_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    HOURS_OUTPUT.write_text(json.dumps(fresh, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Saved business hours ({len(fresh['regular_hours'])} regular, {len(fresh['special_hours'])} special periods).")
+
+
 def main() -> int:
     creds = {key: os.getenv(key, "") for key in
              ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "GOOGLE_REFRESH_TOKEN")}
@@ -167,6 +234,7 @@ def main() -> int:
             raise ValueError("Google did not return an access token")
         stage = "Business Profile location discovery"
         location = find_location(token)
+        save_hours(token, location)
         stage = "Google Business reviews"
         fresh = fetch_reviews(token, location)
         if OUTPUT.exists():

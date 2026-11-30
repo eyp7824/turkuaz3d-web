@@ -38,6 +38,7 @@ jobs:
         run: |
           if [ -f data/google-reviews.json ]; then
             git add data/google-reviews.json
+            [ -f data/business-hours.json ] && git add data/business-hours.json
             if ! git diff --cached --quiet; then
               git -c user.name='github-actions[bot]' \
                   -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
