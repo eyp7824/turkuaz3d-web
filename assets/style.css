@@ -83,3 +83,8 @@
 .contact-hours li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:16px;color:#d9f3f5}.contact-hours li strong{color:#fff}
 .contact-hours h5{margin:10px 0 4px;font-size:15px;color:#9cfbfa}.contact-hours .closed-note{margin:0 0 8px;color:#ffd24d;font-weight:700}
 .contact-hours ul.special{border-top:1px dashed rgba(255,255,255,.2);padding-top:4px}
+
+/* Karşılaştırma tabloları */
+.detail-article table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}
+.detail-article th,.detail-article td{padding:10px 12px;text-align:left;border:1px solid #d9e9ed;vertical-align:top}
+.detail-article th{background:#eaf8f8}
