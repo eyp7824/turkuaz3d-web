@@ -140,7 +140,7 @@ DISTRICTS = [
   sss=[("Nilüfer'de apartman yönetimi olarak hizmet alabilir miyiz?","Evet, ortak alan ve bina tesisatı arızaları için de arayabilirsiniz; önce arızayı telefonda anlatmanız yeterli."),
        ("Alt komşuya su sızıyor, ne yapayım?","Önce dairenizin ve gerekirse binanın vanasını kapatın, sonra bizi arayın. Kaçağın kaynağını bulup onarırız.")]),
  dict(slug="osmangazi", ad="Osmangazi",
-  giris="Osmangazi, Bursa'nın merkez ilçesi ve hizmet verdiğimiz en geniş bölgedir; birçok mahallesine su tesisatı arızalarında ulaşıyoruz.",
+  giris="Osmangazi (Osman Gazi), Bursa'nın merkez ilçesi ve hizmet verdiğimiz en geniş bölgedir; birçok mahallesine su tesisatı arızalarında ulaşıyoruz.",
   ozel="Merkez ilçelerde eski binaların oranı yüksektir. Yaşı ilerlemiş binalarda boru ve vanalar paslanıp zayıflayabilir; küçük bir arıza zincirleme sorun yaratabilir. Osmangazi'de hem eski hem yeni yapılarda kaçak tespiti, boru onarımı ve vana değişimi yapıyoruz.",
   mah=[("Yunuseli","Yunuseli'nde daire ve müstakil evlerde acil su kaçağı, boru onarımı ve musluk tamiri için arayabilirsiniz."),
        ("Gündoğdu","Gündoğdu'da su tesisatı arızası, vana tamiri ve tesisat montajı hizmeti veriyoruz."),
@@ -226,6 +226,13 @@ def crumbs(items):
     ld=json.dumps({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":parts},ensure_ascii=False)
     vis=" › ".join(f'<a href="{u}">{e(n)}</a>' if i<len(items)-1 else e(n) for i,(n,u) in enumerate(items))
     return f'<div class="wrap crumbs">{vis}</div>', ld
+
+def loc(ad):
+    """Bulunma eki: Nilüfer'de, Mudanya'da, Gemlik'te (ünlü ve ünsüz uyumu)."""
+    back="aıouAIOU"; front="eiöüEİÖÜ"
+    last=next((c for c in reversed(ad) if c in back+front),"e")
+    voiceless=ad[-1] in "çfhkpsştÇFHKPSŞT"
+    return "'"+("t" if voiceless else "d")+("a" if last in back else "e")
 
 def fit_title(t, n=60):
     parts=t.split(" | ")
@@ -402,13 +409,13 @@ for d in DISTRICTS:
     if d["diger"]:
         mah_html+=f"<h2>{e(d['ad'])} bölgesinde hizmet verdiğimiz diğer mahalleler</h2><p>{e(', '.join(d['diger']))} ve çevresinde su tesisatı, gider açma, boru ve musluk tamiri ile anahtar teslim inşaat tesisatı hizmeti veriyoruz. Listede mahallenizi görmüyorsanız arayın; uygunluğu hemen söyleyelim.</p><div class='chips'>"+"".join(f"<span>{e(m)}</span>" for m in d["diger"])+"</div>"
     if not d["yakin"]:
-        mah_html+=f"<div class='note'><strong>Önemli bilgi:</strong> Mudanya merkezli çalıştığımız için {e(d['ad'])}'da planlı işleri (inşaat tesisatı, yenileme, tamir) yerinde keşifle ve randevuyla yapıyoruz. Acil arızada uzaklık nedeniyle varış süresi uzun olabilir; önce arayıp uygunluğu öğrenin.</div>"
+        mah_html+=f"<div class='note'><strong>Önemli bilgi:</strong> Mudanya merkezli çalıştığımız için {e(d['ad'])}{loc(d['ad'])} planlı işleri (inşaat tesisatı, yenileme, tamir) yerinde keşifle ve randevuyla yapıyoruz. Acil arızada uzaklık nedeniyle varış süresi uzun olabilir; önce arayıp uygunluğu öğrenin.</div>"
     body=cr+f"""
 <div class="page-hero"><div class="wrap"><h1>{e(d['ad'])} Su Tesisatçısı · Gider Açma, Tamir, İnşaat Tesisatı</h1><p>{e(d['giris'])}</p>
 <div class="btns" style="justify-content:flex-start;margin-top:18px"><a class="btn call" href="tel:{TEL_LINK}">📞 {TEL}</a><a class="btn wa" href="{WA}" rel="noopener">💬 WhatsApp</a></div></div></div>
 <section><div class="wrap prose">
-<h2>{e(d['ad'])}'da su tesisatı hizmeti</h2><p>{e(d['ozel'])}</p>
-<p>{e(d['ad'])}'da şu hizmetleri veriyoruz:</p>{link_grid(SVC_LINKS)}
+<h2>{e(d['ad'])}{loc(d['ad'])} su tesisatı hizmeti</h2><p>{e(d['ozel'])}</p>
+<p>{e(d['ad'])}{loc(d['ad'])} verdiğimiz hizmetler:</p>{link_grid(SVC_LINKS)}
 {mah_html}
 <h2>{e(d['ad'])} çalışma saatleri</h2>{HOURS_TABLE}
 <h2>Diğer hizmet bölgelerimiz</h2>{link_grid([l for l in DIST_LINKS if l[1]!=path])}
