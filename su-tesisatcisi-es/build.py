@@ -112,6 +112,8 @@ SERVICES = [
 ]
 
 from icerik_ek import NEW_SERVICES, GUIDES
+from gorseller import icon, write_assets
+write_assets(OUT)
 from anahtar_ek import EK_BOLUMLER, EK_SSS, GUIDES2, KONULAR
 GUIDES = GUIDES + GUIDES2
 _ORDER=["insaat-su-tesisati","acil-su-tesisatcisi","gider-acma","boru-onarimi","ariza-tespiti","musluk-vana-tamiri",
@@ -252,6 +254,9 @@ def fit_desc(d, n=158):
         if i>90: return cut[:i].rstrip(".,") + "."
     return cut
 
+FOOT_SVC=''.join(f'<a href="/hizmetler/{s["slug"]}/">{s["ad"]}</a>' for s in SERVICES)
+FOOT_DST=''.join(f'<a href="/bolgeler/{d["slug"]}/">{d["ad"]}</a>' for d in DISTRICTS)
+
 def page(path, title, desc, body, ld=(), root=False):
     title=fit_title(title); desc=fit_desc(desc)
     scripts="".join(f'<script type="application/ld+json">{x}</script>' for x in ld)
@@ -278,11 +283,14 @@ def page(path, title, desc, body, ld=(), root=False):
 {scripts}
 </head>
 <body>
+<div class="topline"><div class="wrap"><span>📍 Mudanya merkezli · Bursa'nın tüm ilçelerine gelir hizmet</span><a href="tel:{TEL_LINK}">☎ {TEL}</a></div></div>
 <header><div class="wrap nav">
  <a class="brand" href="/" aria-label="Su Tesisatçısı ES">{LOGO}Su Tesisatçısı ES</a>
- <nav class="nav-links" aria-label="Ana menü"><a href="/hizmetler/">Hizmetler</a><a href="/bursa-su-tesisatcisi/">Bölgeler</a><a href="/rehber/">Rehber</a><a href="/#yorumlar">Yorumlar</a><a href="/#sss">SSS</a><a href="/#iletisim">İletişim</a></nav>
+ <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="ana-menu" aria-label="Menüyü aç">☰</button>
+ <nav class="nav-links" id="ana-menu" aria-label="Ana menü"><a href="/hizmetler/">Hizmetler</a><a href="/bursa-su-tesisatcisi/">Bölgeler</a><a href="/rehber/">Rehber</a><a href="/#yorumlar">Yorumlar</a><a href="/#sss">SSS</a><a href="/#iletisim">İletişim</a></nav>
  <a class="tel" href="tel:{TEL_LINK}">📞 Ara</a>
 </div></header>
+<script>(function(){{var b=document.querySelector('.menu-toggle'),n=document.getElementById('ana-menu');b.addEventListener('click',function(){{var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o);}});}})();</script>
 <main id="top">
 {body}
 <section class="cta" id="iletisim"><div class="wrap">
@@ -291,9 +299,17 @@ def page(path, title, desc, body, ld=(), root=False):
  <div class="btns"><a class="btn call" href="tel:{TEL_LINK}">📞 Şimdi Ara</a><a class="btn wa" href="{WA}" rel="noopener">💬 WhatsApp</a></div>
 </div></section>
 </main>
-<footer><div class="wrap">© 2008–2026 Su Tesisatçısı ES · Mudanya, Bursa · Evlere yönelik hizmet, sabit bir mağaza adresi yoktur.<br>
-<a href="/hizmetler/">Hizmetler</a> · <a href="/bursa-su-tesisatcisi/">Hizmet Bölgeleri</a> · <a href="/rehber/">Rehber</a> · <a href="/yorum-yap/">Yorum Yaz</a></div></footer>
-<nav class="bar" aria-label="Hızlı iletişim"><a class="c" href="tel:{TEL_LINK}">📞 Ara</a><a class="w" href="{WA}" rel="noopener">💬 WhatsApp</a></nav>
+<footer class="site-footer"><div class="wrap fgrid">
+ <div><a class="brand" href="/">{LOGO}Su Tesisatçısı ES</a>
+  <p>2008'den beri Bursa'da su tesisatı, gider açma, kaçak tespiti, tamir ve anahtar teslim inşaat tesisatı. Evlere ve iş yerlerine gelir hizmet.</p>
+  <p><a href="tel:{TEL_LINK}"><strong>☎ {TEL}</strong></a><br><a href="{WA}" rel="noopener">💬 WhatsApp ile yazın</a></p></div>
+ <div><h3>Hizmetlerimiz</h3><div class="flist">{FOOT_SVC}</div></div>
+ <div><h3>Hizmet Bölgeleri</h3><div class="flist two">{FOOT_DST}</div></div>
+ <div><h3>Bilgi</h3><div class="flist"><a href="/rehber/">Su Tesisatı Rehberi</a><a href="/#yorumlar">Müşteri Yorumları</a><a href="/yorum-yap/">Yorum Yaz</a><a href="/bursa-su-tesisatcisi/">Bursa Hizmet Bölgeleri</a><a href="/gizlilik-kvkk/">Gizlilik ve KVKK</a></div>
+  <h3 style="margin-top:16px">Çalışma Saatleri</h3><p class="fhours">Pzt-Per ve Cmt: 24 saat<br>Cuma: 06:30-00:00<br>Pazar: 08:00-17:00</p></div>
+</div><div class="fbottom"><div class="wrap">© 2008–2026 Su Tesisatçısı ES · Mudanya, Bursa · Evlere yönelik hizmet, sabit bir mağaza adresi yoktur.</div></div></footer>
+<a class="call-float" href="tel:{TEL_LINK}" aria-label="Hemen ara: {TEL}" title="Hemen ara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8Z"/></svg></a>
+<a class="whatsapp-float" href="{WA}" aria-label="WhatsApp ile yazın" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C8.3 2 2 8.2 2 16c0 2.6.7 5 2 7.1L2.2 30l7.2-1.9c2 1.1 4.3 1.7 6.6 1.7 7.8 0 14-6.3 14-14S23.8 2 16 2Zm0 25.4c-2.1 0-4.1-.6-5.9-1.6l-.4-.2-4.3 1.1 1.2-4.2-.3-.4a11.2 11.2 0 0 1-1.8-6.1C4.5 9.6 9.7 4.5 16 4.5S27.5 9.6 27.5 16 22.3 27.4 16 27.4Zm6.4-8.5c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2s-.8 1-1 1.2c-.2.2-.4.3-.7.1-1.9-1-3.2-2.4-4.2-4.2-.2-.3 0-.5.1-.7.2-.2.4-.5.5-.6.2-.2.2-.4.3-.6 0-.2 0-.4-.1-.6-.1-.2-.7-1.8-1-2.4-.3-.6-.6-.5-.8-.5h-.7c-.2 0-.6.1-.9.5-.3.3-1.2 1.2-1.2 2.9s1.3 3.3 1.5 3.5c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.2.7.9.3 1.7.2 2.3.1.7-.1 1.9-.8 2.1-1.6.3-.8.3-1.5.2-1.6s-.3-.2-.6-.4Z"/></svg></a>
 </body></html>"""
     d=os.path.join(OUT,path.strip("/"))
     os.makedirs(d,exist_ok=True)
@@ -383,18 +399,18 @@ home_faq=[
  ("Tıkanık gideri açıyor musunuz?","Evet. Lavabo, mutfak, banyo, klozet ve ana gider tıkanıklıklarını açıyoruz."),
 ]
 home_body=f"""
-<div class="hero"><div class="wrap">
+<div class="hero"><div class="wrap hero-grid"><div>
  <h1>Bursa Su Tesisatçısı · Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri</h1>
  <p>Sıfırdan inşaatta anahtar teslim su tesisatı, gider açma, su kaçağı tespiti, boru onarımı, musluk ve vana tamiri. 2008'den beri Bursa'da evlere, inşaatlara ve iş yerlerine gelen deneyimli ekiple güvenli, hızlı ve ekonomik hizmet.</p>
  <div class="btns"><a class="btn call" href="tel:{TEL_LINK}">📞 {TEL}</a><a class="btn wa" href="{WA}" rel="noopener">💬 WhatsApp'tan Yazın</a></div>
  <div class="badges"><span>2008'den beri</span><span>Evinize gelir</span><span>Acil arıza hizmeti</span><span>İnşaat tesisatı</span><span>Gider açma</span></div>
-</div></div>
+</div><div class="hero-art"><img src="/assets/img/hero-tesisat.svg" width="480" height="360" alt="Su tesisatı: boru hattı, vana, İngiliz anahtarı ve su damlaları çizimi" fetchpriority="high"></div></div></div>
 
 <section id="hizmetler"><div class="wrap">
  <h2>Su Tesisatı Hizmetlerimiz</h2>
  <p class="lead">Yeni inşaattan eski tesisatın yenilenmesine, acil arızadan gider açmaya kadar her hizmetin ayrı sayfasında neleri yaptığımızı ve nasıl çalıştığımızı anlattık.</p>
  <div class="grid">
-"""+"".join(f'<a class="card" style="text-decoration:none" href="/hizmetler/{s["slug"]}/"><div class="ic">{s["ikon"]}</div><h3>{e(s["ad"])}</h3><p>{e(s["kisa"])}</p></a>' for s in SERVICES)+f"""
+"""+"".join(f'<a class="card" style="text-decoration:none" href="/hizmetler/{s["slug"]}/">{icon(s["slug"])}<h3>{e(s["ad"])}</h3><p>{e(s["kisa"])}</p></a>' for s in SERVICES)+f"""
  </div></div></section>
 
 <section class="alt" id="konular"><div class="wrap">
@@ -442,7 +458,7 @@ cr,crld=crumbs([("Ana Sayfa","/"),("Hizmetler","/hizmetler/")])
 idx_body=cr+f"""
 <div class="page-hero"><div class="wrap"><h1>Bursa Su Tesisatı Hizmetleri</h1>
 <p>Acil arızadan montaja kadar su tesisatıyla ilgili hizmetlerimiz.</p></div></div>
-<section><div class="wrap prose"><div class="grid">"""+"".join(f'<a class="card" style="text-decoration:none" href="/hizmetler/{s["slug"]}/"><div class="ic">{s["ikon"]}</div><h3>{e(s["ad"])}</h3><p>{e(s["kisa"])}</p></a>' for s in SERVICES)+"""</div></div></section>"""
+<section><div class="wrap prose"><div class="grid">"""+"".join(f'<a class="card" style="text-decoration:none" href="/hizmetler/{s["slug"]}/">{icon(s["slug"])}<h3>{e(s["ad"])}</h3><p>{e(s["kisa"])}</p></a>' for s in SERVICES)+"""</div></div></section>"""
 page("/hizmetler/","Su Tesisatı Hizmetleri Bursa | Su Tesisatçısı ES",
  "Bursa su tesisatı hizmetleri: acil arıza, boru onarımı, musluk ve vana tamiri, tesisat montajı, arıza tespiti ve bakım. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
  idx_body,[crld])
@@ -455,7 +471,7 @@ for s in SERVICES:
     rel=[(g["h1"],f"/rehber/{g['slug']}/") for g in GUIDES if s["slug"] in g["ilgili"]]
     rel_html=("<h2>İlgili rehber yazıları</h2>"+link_grid(rel)) if rel else ""
     body=cr+f"""
-<div class="page-hero"><div class="wrap"><h1>{e(s['h1'])}</h1><p>{e(s['giris'])}</p>
+<div class="page-hero"><div class="wrap">{icon(s['slug'])}<h1>{e(s['h1'])}</h1><p>{e(s['giris'])}</p>
 <div class="btns" style="justify-content:flex-start;margin-top:18px"><a class="btn call" href="tel:{TEL_LINK}">📞 {TEL}</a><a class="btn wa" href="{WA}" rel="noopener">💬 WhatsApp</a></div></div></div>
 <section><div class="wrap prose">
 """+"".join(f"<h2>{e(h)}</h2><p>{e(p)}</p>" for h,p in s["bolumler"])+f"""
@@ -619,6 +635,20 @@ if YORUMLAR:
 <section><div class="wrap prose">{yorum_ozet(YORUMLAR)}<div class="revgrid">{''.join(yorum_kart(y) for y in YORUMLAR)}</div>{yorum_cta()}</div></section>"""
     page("/yorumlar/","Müşteri Yorumları | Su Tesisatçısı ES","Su Tesisatçısı ES müşterilerinin gerçek yorumları: Bursa'da su tesisatı, gider açma ve tamir deneyimleri.",body,[crld])
     pages.append("/yorumlar/")
+
+# ---------------------------------------------------------------- GİZLİLİK / KVKK
+cr,crld=crumbs([("Ana Sayfa","/"),("Gizlilik ve KVKK","/gizlilik-kvkk/")])
+gz_body=cr+f"""<div class="page-hero"><div class="wrap"><h1>Gizlilik ve KVKK Aydınlatma Metni</h1><p>Kişisel verilerinizin nasıl işlendiğini bu sayfada özetliyoruz.</p></div></div>
+<section><div class="wrap prose">
+<h2>Veri sorumlusu</h2><p>Su Tesisatçısı ES, Mudanya / Bursa. İletişim: <a href="tel:{TEL_LINK}">{TEL}</a>.</p>
+<h2>Hangi verileri işliyoruz?</h2><p>Yorum formunda yazdığınız ad (veya ad ve soyadın baş harfi), hizmet, ilçe, mahalle, puan ve yorum metni. Bizi telefonla ya da WhatsApp'tan aradığınızda ilettiğiniz bilgiler (ad, adres, arıza bilgisi, telefon numarası).</p>
+<h2>Amaç ve hukuki sebep</h2><p>Yorumunuzu onayınızla sitede yayınlamak; arıza ve hizmet taleplerinize dönmek ve hizmeti yürütmek. Hukuki sebepler açık rızanız ve sözleşmenin kurulması ve ifasıdır.</p>
+<h2>Yayınlanan bilgiler</h2><p>Yorum yayınlandığında yalnızca ad, puan, hizmet, ilçe ve mahalle ile yorum metniniz görünür. Telefon numaranız ve adresiniz yayınlanmaz.</p>
+<h2>Saklama ve paylaşım</h2><p>Verileriniz hizmetin ve yorumun yayın süresi boyunca ve yasal yükümlülükler kadar saklanır. Üçüncü kişilerle satış veya pazarlama amacıyla paylaşılmaz. WhatsApp üzerinden iletilen mesajlar WhatsApp'ın kendi koşullarına tabidir.</p>
+<h2>Çerezler</h2><p>Bu site şu an reklam veya takip çerezi kullanmamaktadır.</p>
+<h2>Haklarınız</h2><p>6698 sayılı KVKK'nın 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, düzeltme, silme ve yayınlanan yorumunuzun kaldırılmasını isteme haklarına sahipsiniz. Taleplerinizi telefonla veya WhatsApp'tan iletebilirsiniz.</p>
+</div></section>"""
+noindex_page("/gizlilik-kvkk/","Gizlilik ve KVKK | Su Tesisatçısı ES",gz_body)
 
 # ---------------------------------------------------------------- 404, SITEMAP, ROBOTS
 open(os.path.join(OUT,"404.html"),"w",encoding="utf-8").write(f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Sayfa bulunamadı | Su Tesisatçısı ES</title><link rel="stylesheet" href="/assets/style.css"></head><body><div class="wrap" style="padding:60px 20px;text-align:center"><h1>Sayfa bulunamadı</h1><p style="margin:14px 0">Aradığınız sayfa yok. <a href="/"><strong>Ana sayfaya dönün</strong></a> ya da hemen arayın: <a href="tel:{TEL_LINK}"><strong>{TEL}</strong></a></p></div></body></html>""")
