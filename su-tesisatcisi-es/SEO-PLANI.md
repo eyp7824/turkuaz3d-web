@@ -41,7 +41,7 @@ Google Keyword Planner, Semrush veya Ahrefs gibi **arama hacmi** veren bir araca
 
 - Cihaz iddiası yok: termal kamera, ses dinleme vb. yalnızca **yöntem olarak anlatıldı**; işletmenin bu cihazlara sahip olduğu iddia edilmedi. İşletme sahibi hangi cihazları kullandığını doğrularsa hizmet sayfalarına yazılmalıdır.
 - Fiyat rakamı, arama hacmi, sıralama, "1 numara" gibi doğrulanamaz iddia yok.
-- Yorumlar yalnızca gerçek müşterilerden gelir (`data/yorumlar.json`). Uydurma yorum eklenmez.
+- Yorum sistemi şimdilik KAPALI (`YORUMLAR_AKTIF = False`, build.py). Gerçek yorumlar toplanınca True yapılır; yorumlar yalnızca gerçek müşterilerden gelir (`data/yorumlar.json`), uydurma yorum eklenmez.
 - Mahalle sayfaları açılmadı (kapı sayfası riski); mahalleler ilçe sayfalarında.
 - Mahalle adları ve uzak ilçeler işletme sahibince doğrulanmalıdır.
 

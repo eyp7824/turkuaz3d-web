@@ -259,6 +259,9 @@ FOOT_DST=''.join(f'<a href="/bolgeler/{d["slug"]}/">{d["ad"]}</a>' for d in DIST
 
 def page(path, title, desc, body, ld=(), root=False):
     title=fit_title(title); desc=fit_desc(desc)
+    if not YORUMLAR_AKTIF:
+        for _x in ('<a href="/#yorumlar">Yorumlar</a>','<a href="/yorum-yap/">Yorum Yaz</a>','<a href="/#yorumlar">Müşteri Yorumları</a>'):
+            body=body.replace(_x,"")
     scripts="".join(f'<script type="application/ld+json">{x}</script>' for x in ld)
     html_=f"""<!DOCTYPE html>
 <html lang="tr">
@@ -311,6 +314,9 @@ def page(path, title, desc, body, ld=(), root=False):
 <a class="call-float" href="tel:{TEL_LINK}" aria-label="Hemen ara: {TEL}" title="Hemen ara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8Z"/></svg></a>
 <a class="whatsapp-float" href="{WA}" aria-label="WhatsApp ile yazın" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C8.3 2 2 8.2 2 16c0 2.6.7 5 2 7.1L2.2 30l7.2-1.9c2 1.1 4.3 1.7 6.6 1.7 7.8 0 14-6.3 14-14S23.8 2 16 2Zm0 25.4c-2.1 0-4.1-.6-5.9-1.6l-.4-.2-4.3 1.1 1.2-4.2-.3-.4a11.2 11.2 0 0 1-1.8-6.1C4.5 9.6 9.7 4.5 16 4.5S27.5 9.6 27.5 16 22.3 27.4 16 27.4Zm6.4-8.5c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2s-.8 1-1 1.2c-.2.2-.4.3-.7.1-1.9-1-3.2-2.4-4.2-4.2-.2-.3 0-.5.1-.7.2-.2.4-.5.5-.6.2-.2.2-.4.3-.6 0-.2 0-.4-.1-.6-.1-.2-.7-1.8-1-2.4-.3-.6-.6-.5-.8-.5h-.7c-.2 0-.6.1-.9.5-.3.3-1.2 1.2-1.2 2.9s1.3 3.3 1.5 3.5c.2.2 2.6 4 6.3 5.6.9.4 1.6.6 2.2.7.9.3 1.7.2 2.3.1.7-.1 1.9-.8 2.1-1.6.3-.8.3-1.5.2-1.6s-.3-.2-.6-.4Z"/></svg></a>
 </body></html>"""
+    if not YORUMLAR_AKTIF:
+        for _x in ('<a href="/#yorumlar">Yorumlar</a>','<a href="/yorum-yap/">Yorum Yaz</a>','<a href="/#yorumlar">Müşteri Yorumları</a>'):
+            html_=html_.replace(_x,"")
     d=os.path.join(OUT,path.strip("/"))
     os.makedirs(d,exist_ok=True)
     open(os.path.join(d,"index.html"),"w",encoding="utf-8").write(html_)
@@ -333,6 +339,7 @@ HOURS_TABLE="""<table>
 
 # ---------------------------------------------------------------- YORUMLAR
 import json as _json
+YORUMLAR_AKTIF = False   # True yapılırsa yorum bölümü, yorum formu ve bağlantıları yeniden açılır.
 FORM_ENDPOINT = ""   # İleride bir form servisi (örn. Cloudflare Worker) adresi yazılırsa yorumlar oraya gider.
 AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"]
 _YP = os.path.join(OUT, "data", "yorumlar.json")
@@ -365,11 +372,13 @@ def yorum_ozet(liste):
     return f'<p class="rev-sum"><span class="stars">{yildiz(round(ort))}</span> <strong>{ort:.1f}</strong> / 5 · {len(liste)} müşteri yorumu</p>'
 
 def yorum_cta(hizmet="", ilce=""):
+    if not YORUMLAR_AKTIF: return ""
     q = "?" + "&".join(x for x in [f"hizmet={hizmet}" if hizmet else "", f"ilce={ilce}" if ilce else ""] if x) if (hizmet or ilce) else ""
     return (f'<div class="btns" style="justify-content:flex-start;margin-top:14px"><a class="btn call" href="/yorum-yap/{q}">⭐ Yorum Yazın</a></div>')
 
 def yorum_bolumu(limit=6):
     """Ana sayfa yorum bölümü."""
+    if not YORUMLAR_AKTIF: return ""
     liste = YORUMLAR[:limit]
     if liste:
         govde = yorum_ozet(YORUMLAR) + '<div class="revgrid">' + "".join(yorum_kart(y) for y in liste) + "</div>"
@@ -383,6 +392,7 @@ def yorum_bolumu(limit=6):
 
 def yorum_blok(hizmet="", ilce=""):
     """Hizmet ve ilçe sayfaları için ilgili yorumlar + çağrı."""
+    if not YORUMLAR_AKTIF: return ""
     liste = [y for y in YORUMLAR if (hizmet and y.get("hizmet") == hizmet) or (ilce and y.get("ilce") == ilce)][:4]
     ic = ""
     if liste:
@@ -627,9 +637,14 @@ form_body=cr+f"""
  }});
 }})();
 </script>"""
-noindex_page("/yorum-yap/","Yorum Yaz | Su Tesisatçısı ES",form_body)
+if YORUMLAR_AKTIF:
+    noindex_page("/yorum-yap/","Yorum Yaz | Su Tesisatçısı ES",form_body)
+else:
+    import shutil
+    for _d in ("yorum-yap","yorumlar"):
+        shutil.rmtree(os.path.join(OUT,_d),ignore_errors=True)
 
-if YORUMLAR:
+if YORUMLAR and YORUMLAR_AKTIF:
     cr,crld=crumbs([("Ana Sayfa","/"),("Müşteri Yorumları","/yorumlar/")])
     body=cr+f"""<div class="page-hero"><div class="wrap"><h1>Müşteri Yorumları</h1><p>Su Tesisatçısı ES'den hizmet alan müşterilerin gerçek yorumları.</p></div></div>
 <section><div class="wrap prose">{yorum_ozet(YORUMLAR)}<div class="revgrid">{''.join(yorum_kart(y) for y in YORUMLAR)}</div>{yorum_cta()}</div></section>"""
@@ -638,15 +653,19 @@ if YORUMLAR:
 
 # ---------------------------------------------------------------- GİZLİLİK / KVKK
 cr,crld=crumbs([("Ana Sayfa","/"),("Gizlilik ve KVKK","/gizlilik-kvkk/")])
+YK_VERI="Yorum formunda yazdığınız ad (veya ad ve soyadın baş harfi), hizmet, ilçe, mahalle, puan ve yorum metni. " if YORUMLAR_AKTIF else ""
+YK_YAYIN="<h2>Yayınlanan bilgiler</h2><p>Yorum yayınlandığında yalnızca ad, puan, hizmet, ilçe ve mahalle ile yorum metniniz görünür. Telefon numaranız ve adresiniz yayınlanmaz.</p>" if YORUMLAR_AKTIF else ""
+YK_AMAC="Yorumunuzu onayınızla sitede yayınlamak; " if YORUMLAR_AKTIF else ""
+YK_SEBEP="açık rızanız ve " if YORUMLAR_AKTIF else ""
+YK_HAK="ve yayınlanan yorumunuzun kaldırılmasını isteme " if YORUMLAR_AKTIF else ""
 gz_body=cr+f"""<div class="page-hero"><div class="wrap"><h1>Gizlilik ve KVKK Aydınlatma Metni</h1><p>Kişisel verilerinizin nasıl işlendiğini bu sayfada özetliyoruz.</p></div></div>
 <section><div class="wrap prose">
 <h2>Veri sorumlusu</h2><p>Su Tesisatçısı ES, Mudanya / Bursa. İletişim: <a href="tel:{TEL_LINK}">{TEL}</a>.</p>
-<h2>Hangi verileri işliyoruz?</h2><p>Yorum formunda yazdığınız ad (veya ad ve soyadın baş harfi), hizmet, ilçe, mahalle, puan ve yorum metni. Bizi telefonla ya da WhatsApp'tan aradığınızda ilettiğiniz bilgiler (ad, adres, arıza bilgisi, telefon numarası).</p>
-<h2>Amaç ve hukuki sebep</h2><p>Yorumunuzu onayınızla sitede yayınlamak; arıza ve hizmet taleplerinize dönmek ve hizmeti yürütmek. Hukuki sebepler açık rızanız ve sözleşmenin kurulması ve ifasıdır.</p>
-<h2>Yayınlanan bilgiler</h2><p>Yorum yayınlandığında yalnızca ad, puan, hizmet, ilçe ve mahalle ile yorum metniniz görünür. Telefon numaranız ve adresiniz yayınlanmaz.</p>
-<h2>Saklama ve paylaşım</h2><p>Verileriniz hizmetin ve yorumun yayın süresi boyunca ve yasal yükümlülükler kadar saklanır. Üçüncü kişilerle satış veya pazarlama amacıyla paylaşılmaz. WhatsApp üzerinden iletilen mesajlar WhatsApp'ın kendi koşullarına tabidir.</p>
+<h2>Hangi verileri işliyoruz?</h2><p>{YK_VERI}Bizi telefonla ya da WhatsApp'tan aradığınızda ilettiğiniz bilgiler (ad, adres, arıza bilgisi, telefon numarası).</p>
+<h2>Amaç ve hukuki sebep</h2><p>{YK_AMAC}Arıza ve hizmet taleplerinize dönmek ve hizmeti yürütmek. Hukuki sebepler {YK_SEBEP}sözleşmenin kurulması ve ifasıdır.</p>
+{YK_YAYIN}<h2>Saklama ve paylaşım</h2><p>Verileriniz hizmetin ve yorumun yayın süresi boyunca ve yasal yükümlülükler kadar saklanır. Üçüncü kişilerle satış veya pazarlama amacıyla paylaşılmaz. WhatsApp üzerinden iletilen mesajlar WhatsApp'ın kendi koşullarına tabidir.</p>
 <h2>Çerezler</h2><p>Bu site şu an reklam veya takip çerezi kullanmamaktadır.</p>
-<h2>Haklarınız</h2><p>6698 sayılı KVKK'nın 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, düzeltme, silme ve yayınlanan yorumunuzun kaldırılmasını isteme haklarına sahipsiniz. Taleplerinizi telefonla veya WhatsApp'tan iletebilirsiniz.</p>
+<h2>Haklarınız</h2><p>6698 sayılı KVKK'nın 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, düzeltme ve silme {YK_HAK}haklarına sahipsiniz. Taleplerinizi telefonla veya WhatsApp'tan iletebilirsiniz.</p>
 </div></section>"""
 noindex_page("/gizlilik-kvkk/","Gizlilik ve KVKK | Su Tesisatçısı ES",gz_body)
 
