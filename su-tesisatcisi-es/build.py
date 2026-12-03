@@ -22,7 +22,7 @@ SERVICES = [
  dict(slug="acil-su-tesisatcisi", ad="Acil Su Tesisatçısı", ikon="🚨",
   kisa="Ani su kaçağı, patlayan boru ve bekleyemeyecek arızalara hızlı müdahale.",
   title="Acil Su Tesisatçısı Bursa | Patlak Boru, Su Kaçağı | Su Tesisatçısı ES",
-  desc="Bursa'da acil su tesisatçısı: patlayan boru, ani su kaçağı ve tesisat arızalarında hızlı müdahale. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik. Ara: 0531 854 75 21.",
+  desc="Bursa'da acil su tesisatçısı: patlayan boru, ani su kaçağı ve tesisat arızalarında hızlı müdahale. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri. Ara: 0531 854 75 21.",
   h1="Bursa Acil Su Tesisatçısı",
   giris="Gece yarısı patlayan bir boru ya da tavandan damlayan su beklemeyi kaldırmaz. Su Tesisatçısı ES, Bursa'da acil tesisat arızalarında arayan müşterinin adresine gelip arızayı yerinde tespit eder ve onarır.",
   bolumler=[
@@ -37,7 +37,7 @@ SERVICES = [
  dict(slug="boru-onarimi", ad="Boru Onarımı", ikon="🔧",
   kisa="Çatlak, kaçak veya paslanmış boruların onarımı ve yenilenmesi.",
   title="Boru Onarımı Bursa | Patlak ve Kaçak Boru Tamiri | Su Tesisatçısı ES",
-  desc="Bursa'da su borusu onarımı: çatlak, kaçak, paslanmış ve patlak boruların tamiri, borulama. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik. Ara: 0531 854 75 21.",
+  desc="Bursa'da su borusu onarımı: çatlak, kaçak, paslanmış ve patlak boruların tamiri, borulama. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri. Ara: 0531 854 75 21.",
   h1="Bursa Boru Onarımı ve Borulama",
   giris="Su borusundaki küçük bir kaçak zamanla duvar nemine, boya dökülmesine ve yüksek su faturasına yol açar. Boru onarımında amacımız sorunu geçici değil, kaynağında çözmektir.",
   bolumler=[
@@ -52,7 +52,7 @@ SERVICES = [
  dict(slug="musluk-vana-tamiri", ad="Musluk ve Vana Tamiri", ikon="🚰",
   kisa="Damlatan musluk, çalışmayan vana ve batarya sorunlarının giderilmesi.",
   title="Musluk ve Vana Tamiri Bursa | Batarya, Damlatan Musluk | Su Tesisatçısı ES",
-  desc="Bursa'da musluk, batarya ve vana tamiri: damlatan musluk, sıkışan vana, su kaçıran batarya onarımı ve değişimi. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik.",
+  desc="Bursa'da musluk, batarya ve vana tamiri: damlatan musluk, sıkışan vana, su kaçıran batarya onarımı ve değişimi. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
   h1="Bursa Musluk ve Vana Tamiri",
   giris="Damlayan bir musluk küçük görünür ama gün boyu fark ettirmeden su boşa akıtır. Çalışmayan bir vana ise acil durumda suyu kesemediğiniz anlamına gelir. Her ikisi de basit müdahalelerle çözülebilir.",
   bolumler=[
@@ -67,7 +67,7 @@ SERVICES = [
  dict(slug="tesisat-montaji", ad="Tesisat Montajı", ikon="🏠",
   kisa="Yeni ev, daire ve iş yerleri için su tesisatı montajı.",
   title="Su Tesisatı Montajı Bursa | Daire ve İş Yeri | Su Tesisatçısı ES",
-  desc="Bursa'da su tesisatı montajı: yeni daire, ev, tadilat ve iş yerleri için tesisat döşeme ve bağlantı işleri. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik.",
+  desc="Bursa'da su tesisatı montajı: yeni daire, ev, tadilat ve iş yerleri için tesisat döşeme ve bağlantı işleri. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
   h1="Bursa Su Tesisatı Montajı",
   giris="Yeni bir daire, yenilenen bir banyo ya da kurulacak bir iş yeri için su tesisatı baştan doğru yapılırsa yıllarca sorun çıkarmaz. Montaj işlerinde ölçü, bağlantı ve kontrol aşamalarına özen gösteririz.",
   bolumler=[
@@ -82,7 +82,7 @@ SERVICES = [
  dict(slug="ariza-tespiti", ad="Arıza Tespiti", ikon="🔍",
   kisa="Sorunun kaynağını doğru tespit ederek gereksiz masrafı önleriz.",
   title="Su Tesisatı Arıza Tespiti Bursa | Su Kaçağı Nerede? | Su Tesisatçısı ES",
-  desc="Bursa'da su tesisatı arıza tespiti: sayaç döner, duvar nemli, fatura yüksek mi? Kaçağın kaynağını yerinde tespit ediyoruz. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik.",
+  desc="Bursa'da su tesisatı arıza tespiti: sayaç döner, duvar nemli, fatura yüksek mi? Kaçağın kaynağını yerinde tespit ediyoruz. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
   h1="Bursa Su Tesisatı Arıza Tespiti",
   giris="Arızanın nerede olduğu bilinmeden yapılan onarım pahalıya patlar. Önce doğru teşhis, sonra gereken kadar müdahale: Arıza tespiti hizmetimizin mantığı budur.",
   bolumler=[
@@ -97,7 +97,7 @@ SERVICES = [
  dict(slug="tesisat-bakimi", ad="Tesisat Bakımı", ikon="🛠️",
   kisa="Arızaları oluşmadan önlemek için düzenli kontrol ve bakım.",
   title="Su Tesisatı Bakımı Bursa | Kontrol ve Önleyici Bakım | Su Tesisatçısı ES",
-  desc="Bursa'da su tesisatı bakımı: vana, bağlantı ve boru kontrolü ile arızaları oluşmadan önleyin. Ev ve iş yerleri için. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik.",
+  desc="Bursa'da su tesisatı bakımı: vana, bağlantı ve boru kontrolü ile arızaları oluşmadan önleyin. Ev ve iş yerleri için. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
   h1="Bursa Su Tesisatı Bakımı ve Kontrolü",
   giris="Tesisat arızaları çoğu zaman bir anda değil, haftalar süren küçük sızıntılarla başlar. Düzenli kontrol, acil çağrı ve büyük onarım masrafını azaltır.",
   bolumler=[
@@ -120,7 +120,7 @@ for _s in SERVICES:
         _s["ad"]="Su Kaçağı ve Arıza Tespiti"
         _s["h1"]="Bursa Su Kaçağı Tespiti ve Su Tesisatı Arıza Tespiti"
         _s["title"]="Su Kaçağı Tespiti Bursa | Arıza Tespiti, Sayaç Dönüyor | Su Tesisatçısı ES"
-        _s["desc"]="Bursa'da su kaçağı tespiti ve su tesisatı arıza tespiti: sayaç dönüyor, duvar nemli, fatura yüksek mi? Kaçağın kaynağını yerinde buluyoruz. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik."
+        _s["desc"]="Bursa'da su kaçağı tespiti ve su tesisatı arıza tespiti: sayaç dönüyor, duvar nemli, fatura yüksek mi? Kaçağın kaynağını yerinde buluyoruz. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri."
 
 # ---------------------------------------------------------------- BÖLGELER
 # mahalleler: yalnızca Google işletme profilinde listelenenler.
@@ -169,6 +169,16 @@ DISTRICTS = [
        ("Yazlıkta su açılınca kaçak çıktı, ne yapmalıyım?","Ana vanayı kapatın ve bizi arayın. Kaçağın yerini bulup onarırız.")]),
 ]
 
+from bolgeler_ek import DIGER, YAKIN, EXTRA_DISTRICTS
+for _d in DISTRICTS:
+    _d["diger"]=DIGER.get(_d["slug"],[])
+    _d["yakin"]=_d["slug"] in YAKIN
+for _d in EXTRA_DISTRICTS:
+    _d["diger"]=DIGER.get(_d["slug"],[])
+    _d["yakin"]=_d["slug"] in YAKIN
+_DORDER=["osmangazi","nilufer","yildirim","mudanya","gemlik","gursu","kestel","yenisehir","orhangazi","karacabey","inegol","mustafakemalpasa","iznik","orhaneli","keles","harmancik","buyukorhan"]
+DISTRICTS = sorted(DISTRICTS+EXTRA_DISTRICTS, key=lambda x:_DORDER.index(x["slug"]))
+
 TELEFON_SSS = ("Tahmini ücreti önceden öğrenebilir miyim?",
  "Evet. Arızayı telefonla veya WhatsApp'tan anlatırsanız tahmini ücret hakkında bilgi veririz. Kesin tutar arıza yerinde görüldükten sonra netleşir. Ödeme yalnızca nakit alınmaktadır.")
 
@@ -186,7 +196,7 @@ def jsonld_service(s,path):
     return json.dumps({"@context":"https://schema.org","@type":"Service","name":s["h1"],"serviceType":s["ad"],
       "url":SITE+path,"description":s["desc"],
       "provider":{"@type":"Plumber","name":"Su Tesisatçısı ES","telephone":"+905318547521","url":SITE+"/"},
-      "areaServed":[{"@type":"AdministrativeArea","name":d+", Bursa"} for d in ["Mudanya","Nilüfer","Osmangazi","Yıldırım","Gemlik"]]},ensure_ascii=False)
+      "areaServed":[{"@type":"AdministrativeArea","name":d+", Bursa"} for d in [x["ad"] for x in DISTRICTS]]},ensure_ascii=False)
 
 def jsonld_article(g,path):
     import json
@@ -199,12 +209,12 @@ PLUMBER = """{
  "@context":"https://schema.org","@type":"Plumber","name":"Su Tesisatçısı ES",
  "url":"%s/","telephone":"+905318547521","foundingDate":"2008-02","logo":"%s/assets/logo.png","image":"%s/assets/og.jpg","paymentAccepted":"Cash",
  "description":"Bursa'da anahtar teslim inşaat su tesisatı, gider açma, su kaçağı tespiti, boru onarımı, musluk ve vana tamiri, acil tesisat arızası, pis su tesisatı ve tesisat yenileme.",
- "areaServed":[{"@type":"AdministrativeArea","name":"Mudanya, Bursa"},{"@type":"AdministrativeArea","name":"Nilüfer, Bursa"},{"@type":"AdministrativeArea","name":"Osmangazi, Bursa"},{"@type":"AdministrativeArea","name":"Yıldırım, Bursa"},{"@type":"AdministrativeArea","name":"Gemlik, Bursa"}],
+ "areaServed":%s,
  "openingHoursSpecification":[
   {"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Saturday"],"opens":"00:00","closes":"23:59"},
   {"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"06:30","closes":"23:59"},
   {"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"08:00","closes":"17:00"}]
-}""" % (SITE,SITE,SITE)
+}""" % (SITE,SITE,SITE,__import__("json").dumps([{"@type":"AdministrativeArea","name":d["ad"]+", Bursa"} for d in DISTRICTS],ensure_ascii=False))
 
 LOGO = '<img src="/assets/logo-sm.png" width="40" height="40" alt="Su Tesisatçısı ES logosu">'
 
@@ -296,7 +306,7 @@ HOURS_TABLE="""<table>
 
 # ---------------------------------------------------------------- ANA SAYFA
 home_faq=[
- ("Bursa'nın hangi ilçelerine su tesisatçısı olarak geliyorsunuz?","Mudanya, Nilüfer, Osmangazi, Yıldırım ve Gemlik'e hizmet veriyoruz. İlçeniz listede yoksa arayıp sorabilirsiniz."),
+ ("Bursa'nın hangi ilçelerine su tesisatçısı olarak geliyorsunuz?","Bursa'nın tüm ilçelerine hizmet veriyoruz: Osmangazi, Nilüfer, Yıldırım, Mudanya, Gemlik, Gürsu, Kestel, Yenişehir, Orhangazi, Karacabey, İnegöl, Mustafakemalpaşa, İznik, Orhaneli, Keles, Harmancık ve Büyükorhan. Uzak ilçelerde planlı işler için keşifle geliriz."),
  ("Acil su kaçağında ilk ne yapmalıyım?","Önce evin ana su vanasını kapatın, ardından bizi arayın. Elektrik prizlerine su ulaştıysa sigortayı da kapatın."),
  TELEFON_SSS,
  ("Ev dışında iş yerlerine de hizmet veriyor musunuz?","Evet, ev ve iş yerlerinde su tesisatı hizmeti veriyoruz."),
@@ -305,7 +315,7 @@ home_faq=[
 ]
 home_body=f"""
 <div class="hero"><div class="wrap">
- <h1>Bursa Su Tesisatçısı · Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik</h1>
+ <h1>Bursa Su Tesisatçısı · Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri</h1>
  <p>Sıfırdan inşaatta anahtar teslim su tesisatı, gider açma, su kaçağı tespiti, boru onarımı, musluk ve vana tamiri. 2008'den beri Bursa'da evlere, inşaatlara ve iş yerlerine gelen deneyimli ekiple güvenli, hızlı ve ekonomik hizmet.</p>
  <div class="btns"><a class="btn call" href="tel:{TEL_LINK}">📞 {TEL}</a><a class="btn wa" href="{WA}" rel="noopener">💬 WhatsApp'tan Yazın</a></div>
  <div class="badges"><span>2008'den beri</span><span>Evinize gelir</span><span>Acil arıza hizmeti</span><span>İnşaat tesisatı</span><span>Gider açma</span></div>
@@ -320,7 +330,7 @@ home_body=f"""
 
 <section class="alt" id="bolgeler"><div class="wrap">
  <h2>Bursa'da Hizmet Bölgelerimiz</h2>
- <p class="lead">Mudanya merkezli olarak Bursa'nın aşağıdaki ilçelerine gelir hizmet veriyoruz. Mahalle ve bölge bilgisi için ilçe sayfalarına bakın.</p>
+ <p class="lead">Mudanya merkezli olarak Bursa'nın tüm ilçelerine gelir hizmet veriyoruz. Mahalle ve bölge bilgisi için ilçe sayfalarına bakın.</p>
  {link_grid(DIST_LINKS)}
  <p class="lead" style="margin-top:16px">Tüm bölgeleri görmek için <a href="/bursa-su-tesisatcisi/"><strong>Bursa su tesisatçısı hizmet bölgeleri</strong></a> sayfasına gidin.</p>
 </div></section>
@@ -347,7 +357,7 @@ home_body=f"""
 </div></section>
 """
 page("/","Bursa Su Tesisatçısı ES | Gider Açma, Boru, İnşaat Tesisatı",
- "Bursa su tesisatçısı: anahtar teslim inşaat su tesisatı, gider açma, su kaçağı tespiti, boru onarımı, musluk ve vana tamiri, acil arıza. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik. Ara: 0531 854 75 21.",
+ "Bursa su tesisatçısı: anahtar teslim inşaat su tesisatı, gider açma, su kaçağı tespiti, boru onarımı, musluk ve vana tamiri, acil arıza. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri. Ara: 0531 854 75 21.",
  home_body,[PLUMBER,jsonld_sss(home_faq)])
 
 # ---------------------------------------------------------------- HİZMET SAYFALARI
@@ -357,7 +367,7 @@ idx_body=cr+f"""
 <p>Acil arızadan montaja kadar su tesisatıyla ilgili hizmetlerimiz.</p></div></div>
 <section><div class="wrap prose"><div class="grid">"""+"".join(f'<a class="card" style="text-decoration:none" href="/hizmetler/{s["slug"]}/"><div class="ic">{s["ikon"]}</div><h3>{e(s["ad"])}</h3><p>{e(s["kisa"])}</p></a>' for s in SERVICES)+"""</div></div></section>"""
 page("/hizmetler/","Su Tesisatı Hizmetleri Bursa | Su Tesisatçısı ES",
- "Bursa su tesisatı hizmetleri: acil arıza, boru onarımı, musluk ve vana tamiri, tesisat montajı, arıza tespiti ve bakım. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik.",
+ "Bursa su tesisatı hizmetleri: acil arıza, boru onarımı, musluk ve vana tamiri, tesisat montajı, arıza tespiti ve bakım. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
  idx_body,[crld])
 pages.append("/hizmetler/")
 
@@ -389,8 +399,12 @@ for d in DISTRICTS:
     mah_html=""
     if d["mah"]:
         mah_html="<h2>"+e(d["ad"])+" mahalleleri</h2>"+"".join(f"<h3 style='margin-top:14px;color:var(--navy)'>{e(m)}</h3><p>{e(t)}</p>" for m,t in d["mah"])
+    if d["diger"]:
+        mah_html+=f"<h2>{e(d['ad'])} bölgesinde hizmet verdiğimiz diğer mahalleler</h2><p>{e(', '.join(d['diger']))} ve çevresinde su tesisatı, gider açma, boru ve musluk tamiri ile anahtar teslim inşaat tesisatı hizmeti veriyoruz. Listede mahallenizi görmüyorsanız arayın; uygunluğu hemen söyleyelim.</p><div class='chips'>"+"".join(f"<span>{e(m)}</span>" for m in d["diger"])+"</div>"
+    if not d["yakin"]:
+        mah_html+=f"<div class='note'><strong>Önemli bilgi:</strong> Mudanya merkezli çalıştığımız için {e(d['ad'])}'da planlı işleri (inşaat tesisatı, yenileme, tamir) yerinde keşifle ve randevuyla yapıyoruz. Acil arızada uzaklık nedeniyle varış süresi uzun olabilir; önce arayıp uygunluğu öğrenin.</div>"
     body=cr+f"""
-<div class="page-hero"><div class="wrap"><h1>{e(d['ad'])} Su Tesisatçısı · Acil Tesisat ve Tamir</h1><p>{e(d['giris'])}</p>
+<div class="page-hero"><div class="wrap"><h1>{e(d['ad'])} Su Tesisatçısı · Gider Açma, Tamir, İnşaat Tesisatı</h1><p>{e(d['giris'])}</p>
 <div class="btns" style="justify-content:flex-start;margin-top:18px"><a class="btn call" href="tel:{TEL_LINK}">📞 {TEL}</a><a class="btn wa" href="{WA}" rel="noopener">💬 WhatsApp</a></div></div></div>
 <section><div class="wrap prose">
 <h2>{e(d['ad'])}'da su tesisatı hizmeti</h2><p>{e(d['ozel'])}</p>
@@ -408,22 +422,28 @@ for d in DISTRICTS:
 # ---------------------------------------------------------------- BURSA ANA SAYFASI
 path="/bursa-su-tesisatcisi/"
 cr,crld=crumbs([("Ana Sayfa","/"),("Bursa Hizmet Bölgeleri",path)])
-bursa_faq=[("Bursa'da hangi ilçelere hizmet veriyorsunuz?","Mudanya, Nilüfer, Osmangazi, Yıldırım ve Gemlik. Başka bir ilçeden arıyorsanız adresi söyleyin, uygunluğu hemen bildirelim."),
+bursa_faq=[("Bursa'da hangi ilçelere hizmet veriyorsunuz?","Bursa'nın 17 ilçesine hizmet veriyoruz. Osmangazi, Nilüfer, Yıldırım, Mudanya, Gemlik ve yakın ilçelerde acil arızaya hızlı ulaşırız; uzak ilçelerde planlı işler için keşifle geliriz."),
            ("Mudanya'da mısınız?","Evet, Mudanya merkezli çalışıyoruz; sabit bir mağaza adresi yoktur, evinize ve iş yerinize geliriz."),TELEFON_SSS]
+MAH_OZET="".join(
+  f"<h3 style='margin-top:14px'><a href='/bolgeler/{d['slug']}/'>{e(d['ad'])} su tesisatçısı</a></h3><p>"
+  + (e(d['ad'])+": "+e(", ".join([m for m,_ in d['mah']]+d['diger']))+" ve çevresi." if (d['mah'] or d['diger']) else e(d['ad'])+" merkez ve çevre yerleşimleri.")
+  + ("" if d['yakin'] else " Planlı işler için keşifle.")+"</p>" for d in DISTRICTS)
 body=cr+f"""
 <div class="page-hero"><div class="wrap"><h1>Bursa Su Tesisatçısı · Hizmet Bölgeleri</h1>
-<p>Mudanya merkezli Su Tesisatçısı ES, Bursa'da beş ilçede su tesisatı arıza, onarım ve montaj hizmeti verir.</p></div></div>
+<p>Mudanya merkezli Su Tesisatçısı ES, Bursa'nın 17 ilçesinde su tesisatı, gider açma, onarım ve anahtar teslim montaj hizmeti verir.</p></div></div>
 <section><div class="wrap prose">
 <h2>Bursa'da su tesisatçısı arayanlar için</h2>
 <p>Bursa'da su tesisatı arızası çıktığında en çok işe yarayan şey, adresinize gelebilen deneyimli bir ekibe hızla ulaşmaktır. 2008'den beri Mudanya merkezli çalışıyor, Bursa'nın birçok bölgesine gidiyoruz. Hizmetlerimiz anahtar teslim inşaat tesisatı, acil arıza, gider açma, su kaçağı tespiti, boru onarımı, musluk ve vana tamiri, klozet ve rezervuar tamiri, pis su tesisatı, banyo ve mutfak tesisatı, eski tesisat yenileme ve bakımdır.</p>
 <h2>Hizmet verdiğimiz ilçeler</h2>{link_grid(DIST_LINKS)}
+<h2>İlçe ilçe başlıca mahalleler</h2>
+{MAH_OZET}
 <h2>Hizmetlerimiz</h2>{link_grid(SVC_LINKS)}
 <h2>Çalışma saatleri</h2>{HOURS_TABLE}
 <p>Listede olmayan bir ilçeden arıyorsanız yine de arayın; uygunluğu öğrenelim.</p>
 </div></section>
 <section class="alt"><div class="wrap"><h2>Sık Sorulan Sorular</h2>{faq_html(bursa_faq)}</div></section>"""
-page(path,"Bursa Su Tesisatçısı | Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik | Su Tesisatçısı ES",
- "Bursa'da su tesisatçısı hizmet bölgeleri: Mudanya, Nilüfer, Osmangazi, Yıldırım ve Gemlik. Acil su kaçağı, boru onarımı, musluk ve vana tamiri. Ara: 0531 854 75 21.",
+page(path,"Bursa Su Tesisatçısı | Tüm İlçeler ve Mahalleler | Su Tesisatçısı ES",
+ "Bursa su tesisatçısı hizmet bölgeleri: Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri. Gider açma, su kaçağı, boru ve musluk tamiri, inşaat tesisatı.",
  body,[PLUMBER,crld,jsonld_sss(bursa_faq)])
 pages.append(path)
 
@@ -447,7 +467,7 @@ for g in GUIDES:
 <div class="page-hero"><div class="wrap"><h1>{e(g['h1'])}</h1><p>{e(g['giris'])}</p></div></div>
 <section><div class="wrap prose">
 """+"".join(f"<h2>{e(h)}</h2><p>{e(p)}</p>" for h,p in g["bolumler"])+f"""
-<div class="note"><strong>Yardım lazım mı?</strong> Bursa'da Mudanya, Nilüfer, Osmangazi, Yıldırım ve Gemlik'te yerinde bakıyoruz: <a href="tel:{TEL_LINK}"><strong>{TEL}</strong></a></div>
+<div class="note"><strong>Yardım lazım mı?</strong> Bursa'nın tüm ilçelerinde yerinde bakıyoruz: <a href="tel:{TEL_LINK}"><strong>{TEL}</strong></a></div>
 <h2>İlgili hizmetlerimiz</h2>{link_grid(rel)}
 <h2>Diğer rehber yazıları</h2>{link_grid(others)}
 </div></section>

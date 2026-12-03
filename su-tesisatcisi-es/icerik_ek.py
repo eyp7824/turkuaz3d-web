@@ -10,7 +10,7 @@ NEW_SERVICES = [
  dict(slug="insaat-su-tesisati", ad="Anahtar Teslim Su Tesisatı", ikon="🏗️",
   kisa="Sıfırdan inşaatta temiz su, pis su ve daire içi tesisatın baştan sona yapılması.",
   title="Anahtar Teslim Su Tesisatı Bursa | İnşaat, Daire, Villa | Su Tesisatçısı ES",
-  desc="Bursa'da sıfırdan inşaat için anahtar teslim su tesisatı: temiz su, pis su, kolon hattı, banyo ve mutfak noktaları, basınç testi ve devreye alma. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik.",
+  desc="Bursa'da sıfırdan inşaat için anahtar teslim su tesisatı: temiz su, pis su, kolon hattı, banyo ve mutfak noktaları, basınç testi ve devreye alma. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
   h1="Bursa Anahtar Teslim Su Tesisatı (İnşaat, Daire, Villa)",
   giris="Yeni yapılan bir bina, daire veya villada su tesisatı, ileride en pahalı sürprizleri çıkarabilecek işlerin başında gelir; çünkü duvarın, şapın ve seramiğin içine gömülür. Bu yüzden inşaatta tesisatın baştan doğru planlanıp doğru malzemeyle yapılması gerekir. Su Tesisatçısı ES, sıfırdan inşaatlarda su tesisatını baştan, anahtar teslim aşamasına kadar yapar.",
   bolumler=[
@@ -30,7 +30,7 @@ NEW_SERVICES = [
  dict(slug="gider-acma", ad="Gider Açma", ikon="🕳️",
   kisa="Lavabo, banyo, mutfak, klozet ve ana gider tıkanıklıklarının açılması.",
   title="Gider Açma Bursa | Lavabo, Klozet, Mutfak, Banyo Tıkanıklığı | Su Tesisatçısı ES",
-  desc="Bursa'da gider açma ve tıkanıklık açma: lavabo, klozet, mutfak, banyo, yer süzgeci ve ana gider tıkanıklıkları. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik. Ara: 0531 854 75 21.",
+  desc="Bursa'da gider açma ve tıkanıklık açma: lavabo, klozet, mutfak, banyo, yer süzgeci ve ana gider tıkanıklıkları. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri. Ara: 0531 854 75 21.",
   h1="Bursa Gider Açma ve Tıkanıklık Açma",
   giris="Lavabo su çekmiyor, banyoda su birikiyor, klozet yavaş boşalıyor ya da gider kötü kokuyor mu? Bunlar gider hattında tıkanıklık başladığının işaretleridir. Su Tesisatçısı ES, Bursa'da ev ve iş yerlerinde gider tıkanıklıklarını yerinde inceler ve açar.",
   bolumler=[
@@ -50,7 +50,7 @@ NEW_SERVICES = [
  dict(slug="pis-su-tesisati", ad="Pis Su (Atık Su) Tesisatı", ikon="♻️",
   kisa="Atık su hattının döşenmesi, onarımı, eğim ve koku sorunlarının giderilmesi.",
   title="Pis Su Tesisatı Bursa | Atık Su Hattı Tamiri ve Montajı | Su Tesisatçısı ES",
-  desc="Bursa'da pis su (atık su) tesisatı: gider hattı döşeme, onarım, eğim, koku ve sızıntı sorunları. Ev, daire ve iş yerleri için. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik.",
+  desc="Bursa'da pis su (atık su) tesisatı: gider hattı döşeme, onarım, eğim, koku ve sızıntı sorunları. Ev, daire ve iş yerleri için. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
   h1="Bursa Pis Su (Atık Su) Tesisatı Tamiri ve Montajı",
   giris="Pis su hattı, kullanılmış suyu evden dışarı taşıyan ve çoğu zaman göz önünde olmayan hattır. İyi yapılmadığında koku, gurultu, tıkanıklık ve sızıntı olarak kendini gösterir. Bu hattı yeni inşaatta doğru döşemek, eskisinde ise arızayı doğru bulup onarmak bizim işimizdir.",
   bolumler=[
@@ -68,7 +68,7 @@ NEW_SERVICES = [
  dict(slug="klozet-rezervuar-tamiri", ad="Klozet, Rezervuar ve Lavabo Tamiri", ikon="🚽",
   kisa="Sürekli su akıtan rezervuar, sızdıran klozet, lavabo ve sifon arızaları.",
   title="Klozet, Rezervuar ve Lavabo Tamiri Bursa | Su Tesisatçısı ES",
-  desc="Bursa'da klozet, rezervuar, lavabo ve sifon tamiri: sürekli su akıtan rezervuar, sızdıran klozet bağlantısı, lavabo ve evye arızaları. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik.",
+  desc="Bursa'da klozet, rezervuar, lavabo ve sifon tamiri: sürekli su akıtan rezervuar, sızdıran klozet bağlantısı, lavabo ve evye arızaları. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
   h1="Bursa Klozet, Rezervuar ve Lavabo Tamiri",
   giris="Klozet rezervuarının sürekli su akıtması, klozetin tabanından sızıntı, lavabonun yerinden oynaması ya da sifonun damlatması en sık karşılaşılan tesisat arızalarındandır. Çoğu zaman küçük bir parça değişimiyle çözülür.",
   bolumler=[
@@ -86,7 +86,7 @@ NEW_SERVICES = [
  dict(slug="banyo-mutfak-tesisati", ad="Banyo ve Mutfak Tesisatı", ikon="🛁",
   kisa="Banyo ve mutfak yenilemede su ve gider hatlarının yeniden yapılması.",
   title="Banyo ve Mutfak Tesisatı Yenileme Bursa | Tadilat Su Tesisatı | Su Tesisatçısı ES",
-  desc="Bursa'da banyo ve mutfak tesisat yenileme: tadilat sırasında temiz su ve gider hatlarının yenilenmesi, batarya, duş, klozet ve evye montajı. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik.",
+  desc="Bursa'da banyo ve mutfak tesisat yenileme: tadilat sırasında temiz su ve gider hatlarının yenilenmesi, batarya, duş, klozet ve evye montajı. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
   h1="Bursa Banyo ve Mutfak Tesisatı Yenileme",
   giris="Banyo ve mutfak tadilatına başlarken en önemli karar, tesisatın da yenilenip yenilenmeyeceğidir. Duvar ve zemin zaten açılmışken tesisatı yenilemek, sonradan çıkabilecek kaçak ve tıkanıklık riskini azaltır.",
   bolumler=[
@@ -103,7 +103,7 @@ NEW_SERVICES = [
  dict(slug="eski-tesisat-yenileme", ad="Eski Tesisat Yenileme", ikon="🔁",
   kisa="Paslanmış, kireçlenmiş veya sürekli arıza veren eski tesisatın yenilenmesi.",
   title="Eski Su Tesisatı Yenileme Bursa | Boru Değişimi, PPR | Su Tesisatçısı ES",
-  desc="Bursa'da eski su tesisatı yenileme: paslanmış, kireçlenmiş ve sık arıza veren boruların PPR ile değişimi. Eski daire ve binalar için. Mudanya, Nilüfer, Osmangazi, Yıldırım, Gemlik.",
+  desc="Bursa'da eski su tesisatı yenileme: paslanmış, kireçlenmiş ve sık arıza veren boruların PPR ile değişimi. Eski daire ve binalar için. Osmangazi, Nilüfer, Yıldırım, Mudanya ve Bursa'nın tüm ilçeleri.",
   h1="Bursa Eski Su Tesisatı Yenileme ve Boru Değişimi",
   giris="Eski binalarda tesisat zamanla paslanır, kireçlenir ve ince ince su kaçırmaya başlar. Her seferinde aynı noktayı onarmak yerine ilgili hattı yenilemek, uzun vadede hem daha ucuz hem daha rahat bir çözümdür.",
   bolumler=[
@@ -247,5 +247,5 @@ GUIDES = [
   ],
   sss=[("Musluk damlatması kendiliğinden geçer mi?","Genelde geçmez; zamanla artar."),
        ("Musluk tamirini kendim yapabilir miyim?","Basit conta değişimi mümkündür; ama ana vanayı kapatmadan söküm yapmayın. Emin değilseniz bize yaptırın."),
-       ("Bursa'da musluk tamiri için arayabilir miyim?","Evet. Mudanya, Nilüfer, Osmangazi, Yıldırım ve Gemlik'te hizmet veriyoruz.")]),
+       ("Bursa'da musluk tamiri için arayabilir miyim?","Evet. Bursa'nın tüm ilçelerinde hizmet veriyoruz; Osmangazi, Nilüfer, Yıldırım ve Mudanya'da en hızlı ulaşıyoruz.")]),
 ]
