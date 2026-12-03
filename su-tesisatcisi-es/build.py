@@ -112,10 +112,14 @@ SERVICES = [
 ]
 
 from icerik_ek import NEW_SERVICES, GUIDES
+from anahtar_ek import EK_BOLUMLER, EK_SSS, GUIDES2, KONULAR
+GUIDES = GUIDES + GUIDES2
 _ORDER=["insaat-su-tesisati","acil-su-tesisatcisi","gider-acma","boru-onarimi","ariza-tespiti","musluk-vana-tamiri",
         "klozet-rezervuar-tamiri","pis-su-tesisati","banyo-mutfak-tesisati","tesisat-montaji","eski-tesisat-yenileme","tesisat-bakimi"]
 SERVICES = sorted(SERVICES+NEW_SERVICES, key=lambda x:_ORDER.index(x["slug"]))
 for _s in SERVICES:
+    _s["bolumler"] = list(_s["bolumler"]) + EK_BOLUMLER.get(_s["slug"], [])
+    _s["sss"] = list(_s["sss"]) + EK_SSS.get(_s["slug"], [])
     if _s["slug"]=="ariza-tespiti":
         _s["ad"]="Su Kaçağı ve Arıza Tespiti"
         _s["h1"]="Bursa Su Kaçağı Tespiti ve Su Tesisatı Arıza Tespiti"
@@ -357,7 +361,7 @@ def yorum_bolumu(limit=6):
             govde += '<p style="margin-top:14px"><a href="/yorumlar/"><strong>Tüm yorumları gör →</strong></a></p>'
     else:
         govde = '<div class="card"><h3>Hizmet aldınız mı?</h3><p>Deneyiminizi paylaşın; diğer müşterilere yardımcı olun. Yorumunuz kontrol edildikten sonra bu sayfada yayınlanır.</p></div>'
-    return (f'<section class="alt" id="yorumlar"><div class="wrap"><h2>Müşteri Yorumları</h2>'
+    return (f'<section id="yorumlar"><div class="wrap"><h2>Müşteri Yorumları</h2>'
             f'<p class="lead">Hizmet aldığımız müşterilerin gerçek deneyimleri. Yorumlar yalnızca müşterilerimizden gelir ve kontrol edildikten sonra yayınlanır.</p>'
             f'{govde}{yorum_cta()}</div></section>')
 
@@ -393,22 +397,28 @@ home_body=f"""
 """+"".join(f'<a class="card" style="text-decoration:none" href="/hizmetler/{s["slug"]}/"><div class="ic">{s["ikon"]}</div><h3>{e(s["ad"])}</h3><p>{e(s["kisa"])}</p></a>' for s in SERVICES)+f"""
  </div></div></section>
 
+<section class="alt" id="konular"><div class="wrap">
+ <h2>Sık Aranan Su Tesisatı Konuları</h2>
+ <p class="lead">İnsanların en çok sorduğu arıza ve hizmet konuları. Her birinin ayrıntısını ilgili sayfada bulabilirsiniz.</p>
+ {link_grid(KONULAR)}
+</div></section>
+
 {yorum_bolumu()}
 
-<section id="bolgeler"><div class="wrap">
+<section class="alt" id="bolgeler"><div class="wrap">
  <h2>Bursa'da Hizmet Bölgelerimiz</h2>
  <p class="lead">Mudanya merkezli olarak Bursa'nın tüm ilçelerine gelir hizmet veriyoruz. Mahalle ve bölge bilgisi için ilçe sayfalarına bakın.</p>
  {link_grid(DIST_LINKS)}
  <p class="lead" style="margin-top:16px">Tüm bölgeleri görmek için <a href="/bursa-su-tesisatcisi/"><strong>Bursa su tesisatçısı hizmet bölgeleri</strong></a> sayfasına gidin.</p>
 </div></section>
 
-<section class="alt" id="rehber"><div class="wrap">
+<section id="rehber"><div class="wrap">
  <h2>Su Tesisatı Rehberi</h2>
  <p class="lead">En çok sorulan sorulara kısa ve anlaşılır yanıtlar.</p>
  {link_grid([(g["h1"],f"/rehber/{g['slug']}/") for g in GUIDES])}
 </div></section>
 
-<section id="saatler"><div class="wrap two">
+<section class="alt" id="saatler"><div class="wrap two">
  <div><h2>Çalışma Saatleri</h2><p class="lead" style="margin-bottom:16px">Acil durumlarda öncelikle arayın.</p>{HOURS_TABLE}</div>
  <div><h2>Neden Su Tesisatçısı ES?</h2>
   <div class="card"><h3>Evinize gelir</h3><p>Sabit bir dükkâna gitmenize gerek yok; arızayı adresinizde çözeriz.</p></div><br>
@@ -417,7 +427,7 @@ home_body=f"""
  </div>
 </div></section>
 
-<section class="alt" id="sss"><div class="wrap">
+<section id="sss"><div class="wrap">
  <h2>Sık Sorulan Sorular</h2>
  <p class="lead">Aklınıza takılanları kısaca yanıtladık.</p>
  {faq_html(home_faq)}
