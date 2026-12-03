@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yorum Yaz | Su Tesisatçısı ES</title>
+<meta name="description" content="Su Tesisatçısı ES hizmeti hakkında yorum yazın.">
+<link rel="canonical" href="https://sutesisatcisies.com/yorum-yap/">
+<meta name="robots" content="noindex,follow">
+<meta name="theme-color" content="#0b2a5b">
+<meta property="og:title" content="Yorum Yaz | Su Tesisatçısı ES">
+<meta property="og:description" content="Su Tesisatçısı ES hizmeti hakkında yorum yazın.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:url" content="https://sutesisatcisies.com/yorum-yap/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:image" content="https://sutesisatcisies.com/assets/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/style.css">
+
+</head>
+<body>
+<header><div class="wrap nav">
+ <a class="brand" href="/" aria-label="Su Tesisatçısı ES"><img src="/assets/logo-sm.png" width="40" height="40" alt="Su Tesisatçısı ES logosu">Su Tesisatçısı ES</a>
+ <nav class="nav-links" aria-label="Ana menü"><a href="/hizmetler/">Hizmetler</a><a href="/bursa-su-tesisatcisi/">Bölgeler</a><a href="/rehber/">Rehber</a><a href="/#yorumlar">Yorumlar</a><a href="/#sss">SSS</a><a href="/#iletisim">İletişim</a></nav>
+ <a class="tel" href="tel:+905318547521">📞 Ara</a>
+</div></header>
+<main id="top">
+<div class="wrap crumbs"><a href="/">Ana Sayfa</a> › Yorum Yaz</div>
+<div class="page-hero"><div class="wrap"><h1>Hizmetimizi Değerlendirin</h1>
+<p>Su Tesisatçısı ES'den hizmet aldıysanız deneyiminizi paylaşın. Yorumunuz kontrol edildikten sonra sitede yayınlanır.</p></div></div>
+<section><div class="wrap prose">
+<form id="yf" class="yform" novalidate>
+ <label>Adınız (soyadınızın baş harfi yeterli, örn. Ahmet K.)<input name="ad" required maxlength="40" autocomplete="given-name"></label>
+ <label>Hangi hizmeti aldınız?<select name="hizmet"><option value="">Seçin</option><option value="insaat-su-tesisati">Anahtar Teslim Su Tesisatı</option><option value="acil-su-tesisatcisi">Acil Su Tesisatçısı</option><option value="gider-acma">Gider Açma</option><option value="boru-onarimi">Boru Onarımı</option><option value="ariza-tespiti">Su Kaçağı ve Arıza Tespiti</option><option value="musluk-vana-tamiri">Musluk ve Vana Tamiri</option><option value="klozet-rezervuar-tamiri">Klozet, Rezervuar ve Lavabo Tamiri</option><option value="pis-su-tesisati">Pis Su (Atık Su) Tesisatı</option><option value="banyo-mutfak-tesisati">Banyo ve Mutfak Tesisatı</option><option value="tesisat-montaji">Tesisat Montajı</option><option value="eski-tesisat-yenileme">Eski Tesisat Yenileme</option><option value="tesisat-bakimi">Tesisat Bakımı</option></select></label>
+ <label>İlçe<select name="ilce"><option value="">Seçin</option><option value="osmangazi">Osmangazi</option><option value="nilufer">Nilüfer</option><option value="yildirim">Yıldırım</option><option value="mudanya">Mudanya</option><option value="gemlik">Gemlik</option><option value="gursu">Gürsu</option><option value="kestel">Kestel</option><option value="yenisehir">Yenişehir</option><option value="orhangazi">Orhangazi</option><option value="karacabey">Karacabey</option><option value="inegol">İnegöl</option><option value="mustafakemalpasa">Mustafakemalpaşa</option><option value="iznik">İznik</option><option value="orhaneli">Orhaneli</option><option value="keles">Keles</option><option value="harmancik">Harmancık</option><option value="buyukorhan">Büyükorhan</option></select></label>
+ <label>Mahalle (isteğe bağlı)<input name="mahalle" maxlength="40"></label>
+ <fieldset><legend>Puanınız</legend><div class="starpick">
+  <input type="radio" name="puan" id="p5" value="5"><label for="p5" title="5 yıldız">★</label>
+  <input type="radio" name="puan" id="p4" value="4"><label for="p4" title="4 yıldız">★</label>
+  <input type="radio" name="puan" id="p3" value="3"><label for="p3" title="3 yıldız">★</label>
+  <input type="radio" name="puan" id="p2" value="2"><label for="p2" title="2 yıldız">★</label>
+  <input type="radio" name="puan" id="p1" value="1"><label for="p1" title="1 yıldız">★</label>
+ </div></fieldset>
+ <label>Yorumunuz<textarea name="yorum" rows="5" required minlength="20" maxlength="800" placeholder="Ne yapıldı, nasıl bir deneyim yaşadınız? (en az 20 karakter)"></textarea></label>
+ <input type="text" name="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+ <label class="chk"><input type="checkbox" name="onay" required> Adımın ve yorumumun sitede yayınlanmasını kabul ediyorum. Yorumumun gerçek bir deneyime dayandığını onaylıyorum.</label>
+ <button class="btn call" type="submit">Yorumu Gönder</button>
+ <p id="ymsg" class="note" style="display:none"></p>
+</form>
+<p style="margin-top:18px"><small>Telefon numaranız veya adresiniz yayınlanmaz. Yalnızca yazdığınız ad, puan ve yorum görünür.</small></p>
+</div></section>
+<script>
+(function(){
+ var EP="", WA="https://wa.me/905318547521?text=";
+ var p=new URLSearchParams(location.search), f=document.getElementById('yf');
+ if(p.get('hizmet'))f.hizmet.value=p.get('hizmet'); if(p.get('ilce'))f.ilce.value=p.get('ilce');
+ f.addEventListener('submit',function(ev){
+  ev.preventDefault(); var m=document.getElementById('ymsg'); m.style.display='block';
+  if(f.web.value){return;}
+  var puan=(f.puan.value||''); 
+  if(!f.ad.value.trim()||!puan||f.yorum.value.trim().length<20||!f.onay.checked){m.textContent='Lütfen adınızı, puanınızı, en az 20 karakterlik yorumunuzu yazın ve onay kutusunu işaretleyin.';return;}
+  var d={ad:f.ad.value.trim(),hizmet:f.hizmet.value,ilce:f.ilce.value,mahalle:f.mahalle.value.trim(),puan:+puan,yorum:f.yorum.value.trim()};
+  if(EP){
+   fetch(EP,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+    .then(function(r){if(!r.ok)throw 0;m.textContent='Teşekkürler! Yorumunuz alındı; kontrol edildikten sonra yayınlanacak.';f.reset();})
+    .catch(function(){m.textContent='Gönderilemedi. Lütfen tekrar deneyin veya WhatsApp\'tan yazın.';});
+  } else {
+   var t='YENİ YORUM\nAd: '+d.ad+'\nPuan: '+d.puan+'/5\nHizmet: '+(f.hizmet.selectedOptions[0].text)+'\nİlçe: '+(f.ilce.selectedOptions[0].text)+(d.mahalle?'\nMahalle: '+d.mahalle:'')+'\nYorum: '+d.yorum+'\n(Yayınlanmasını onaylıyorum)';
+   m.textContent='WhatsApp açılıyor. Mesajı göndermeniz yeterli; yorumunuz kontrol edildikten sonra yayınlanacak.';
+   window.open(WA+encodeURIComponent(t),'_blank');
+  }
+ });
+})();
+</script>
+<section class="cta" id="iletisim"><div class="wrap">
+ <h2>Hemen Arayın</h2><p class="lead">Arızayı anlatın, size yardımcı olalım.</p>
+ <a class="big-tel" href="tel:+905318547521">0531 854 75 21</a>
+ <div class="btns"><a class="btn call" href="tel:+905318547521">📞 Şimdi Ara</a><a class="btn wa" href="https://wa.me/905318547521?text=Merhaba%2C%20su%20tesisat%C4%B1%20ar%C4%B1zas%C4%B1%20i%C3%A7in%20bilgi%20almak%20istiyorum." rel="noopener">💬 WhatsApp</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">© 2008–2026 Su Tesisatçısı ES · Mudanya, Bursa · Evlere yönelik hizmet, sabit bir mağaza adresi yoktur.<br>
+<a href="/hizmetler/">Hizmetler</a> · <a href="/bursa-su-tesisatcisi/">Hizmet Bölgeleri</a> · <a href="/rehber/">Rehber</a> · <a href="/yorum-yap/">Yorum Yaz</a></div></footer>
+<nav class="bar" aria-label="Hızlı iletişim"><a class="c" href="tel:+905318547521">📞 Ara</a><a class="w" href="https://wa.me/905318547521?text=Merhaba%2C%20su%20tesisat%C4%B1%20ar%C4%B1zas%C4%B1%20i%C3%A7in%20bilgi%20almak%20istiyorum." rel="noopener">💬 WhatsApp</a></nav>
+</body></html>

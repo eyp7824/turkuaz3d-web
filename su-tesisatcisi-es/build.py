@@ -3,7 +3,7 @@
 
 Çalıştır:  python3 build.py
 Tüm sayfaları, sitemap.xml ve robots.txt dosyalarını bu klasöre yazar.
-Sadece Google işletme profilinde yazan hizmetler ve bölgeler kullanılır.
+Yorumlar data/yorumlar.json dosyasından okunur (yalnızca gerçek, onaylı müşteri yorumları).
 Yeni bir bölge veya hizmet eklemeden önce işletmenin gerçekten o hizmeti
 verdiğinden emin olun (uydurma kapsam iddiası Google profilinin askıya
 alınmasına neden olabilir).
@@ -276,7 +276,7 @@ def page(path, title, desc, body, ld=(), root=False):
 <body>
 <header><div class="wrap nav">
  <a class="brand" href="/" aria-label="Su Tesisatçısı ES">{LOGO}Su Tesisatçısı ES</a>
- <nav class="nav-links" aria-label="Ana menü"><a href="/hizmetler/">Hizmetler</a><a href="/bursa-su-tesisatcisi/">Bölgeler</a><a href="/rehber/">Rehber</a><a href="/#sss">SSS</a><a href="/#iletisim">İletişim</a></nav>
+ <nav class="nav-links" aria-label="Ana menü"><a href="/hizmetler/">Hizmetler</a><a href="/bursa-su-tesisatcisi/">Bölgeler</a><a href="/rehber/">Rehber</a><a href="/#yorumlar">Yorumlar</a><a href="/#sss">SSS</a><a href="/#iletisim">İletişim</a></nav>
  <a class="tel" href="tel:{TEL_LINK}">📞 Ara</a>
 </div></header>
 <main id="top">
@@ -288,7 +288,7 @@ def page(path, title, desc, body, ld=(), root=False):
 </div></section>
 </main>
 <footer><div class="wrap">© 2008–2026 Su Tesisatçısı ES · Mudanya, Bursa · Evlere yönelik hizmet, sabit bir mağaza adresi yoktur.<br>
-<a href="/hizmetler/">Hizmetler</a> · <a href="/bursa-su-tesisatcisi/">Hizmet Bölgeleri</a> · <a href="/rehber/">Rehber</a></div></footer>
+<a href="/hizmetler/">Hizmetler</a> · <a href="/bursa-su-tesisatcisi/">Hizmet Bölgeleri</a> · <a href="/rehber/">Rehber</a> · <a href="/yorum-yap/">Yorum Yaz</a></div></footer>
 <nav class="bar" aria-label="Hızlı iletişim"><a class="c" href="tel:{TEL_LINK}">📞 Ara</a><a class="w" href="{WA}" rel="noopener">💬 WhatsApp</a></nav>
 </body></html>"""
     d=os.path.join(OUT,path.strip("/"))
@@ -310,6 +310,64 @@ HOURS_TABLE="""<table>
 <tr><td>Çarşamba</td><td>24 saat</td></tr><tr><td>Perşembe</td><td>24 saat</td></tr>
 <tr><td>Cuma</td><td>06:30 – 00:00</td></tr><tr><td>Cumartesi</td><td>24 saat</td></tr>
 <tr><td>Pazar</td><td>08:00 – 17:00</td></tr></table>"""
+
+# ---------------------------------------------------------------- YORUMLAR
+import json as _json
+FORM_ENDPOINT = ""   # İleride bir form servisi (örn. Cloudflare Worker) adresi yazılırsa yorumlar oraya gider.
+AYLAR = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"]
+_YP = os.path.join(OUT, "data", "yorumlar.json")
+YORUMLAR = _json.load(open(_YP, encoding="utf-8")) if os.path.exists(_YP) else []
+_SVC_AD = {s["slug"]: s["ad"] for s in SERVICES}
+_DST_AD = {d["slug"]: d["ad"] for d in DISTRICTS}
+YORUMLAR = [y for y in YORUMLAR if 1 <= int(y.get("puan", 0)) <= 5 and y.get("yorum")]
+YORUMLAR.sort(key=lambda y: y.get("tarih", ""), reverse=True)
+
+def _tarih(t):
+    try:
+        y, m, d = t.split("-"); return f"{int(d)} {AYLAR[int(m)-1]} {y}"
+    except Exception:
+        return ""
+
+def yildiz(p):
+    return "★" * p + "☆" * (5 - p)
+
+def yorum_kart(y):
+    yer = ", ".join(x for x in [y.get("mahalle", ""), _DST_AD.get(y.get("ilce", ""), "")] if x)
+    hiz = _SVC_AD.get(y.get("hizmet", ""), "")
+    alt = " · ".join(x for x in [hiz, yer, _tarih(y.get("tarih", ""))] if x)
+    return (f'<article class="rev"><div class="stars" aria-label="{int(y["puan"])} yıldız">{yildiz(int(y["puan"]))}</div>'
+            f'<p>{html.escape(y["yorum"])}</p><div class="rev-by"><strong>{html.escape(y.get("ad","Müşteri"))}</strong>'
+            f'<span>{html.escape(alt)}</span></div></article>')
+
+def yorum_ozet(liste):
+    if not liste: return ""
+    ort = sum(int(y["puan"]) for y in liste) / len(liste)
+    return f'<p class="rev-sum"><span class="stars">{yildiz(round(ort))}</span> <strong>{ort:.1f}</strong> / 5 · {len(liste)} müşteri yorumu</p>'
+
+def yorum_cta(hizmet="", ilce=""):
+    q = "?" + "&".join(x for x in [f"hizmet={hizmet}" if hizmet else "", f"ilce={ilce}" if ilce else ""] if x) if (hizmet or ilce) else ""
+    return (f'<div class="btns" style="justify-content:flex-start;margin-top:14px"><a class="btn call" href="/yorum-yap/{q}">⭐ Yorum Yazın</a></div>')
+
+def yorum_bolumu(limit=6):
+    """Ana sayfa yorum bölümü."""
+    liste = YORUMLAR[:limit]
+    if liste:
+        govde = yorum_ozet(YORUMLAR) + '<div class="revgrid">' + "".join(yorum_kart(y) for y in liste) + "</div>"
+        if len(YORUMLAR) > limit:
+            govde += '<p style="margin-top:14px"><a href="/yorumlar/"><strong>Tüm yorumları gör →</strong></a></p>'
+    else:
+        govde = '<div class="card"><h3>Hizmet aldınız mı?</h3><p>Deneyiminizi paylaşın; diğer müşterilere yardımcı olun. Yorumunuz kontrol edildikten sonra bu sayfada yayınlanır.</p></div>'
+    return (f'<section class="alt" id="yorumlar"><div class="wrap"><h2>Müşteri Yorumları</h2>'
+            f'<p class="lead">Hizmet aldığımız müşterilerin gerçek deneyimleri. Yorumlar yalnızca müşterilerimizden gelir ve kontrol edildikten sonra yayınlanır.</p>'
+            f'{govde}{yorum_cta()}</div></section>')
+
+def yorum_blok(hizmet="", ilce=""):
+    """Hizmet ve ilçe sayfaları için ilgili yorumlar + çağrı."""
+    liste = [y for y in YORUMLAR if (hizmet and y.get("hizmet") == hizmet) or (ilce and y.get("ilce") == ilce)][:4]
+    ic = ""
+    if liste:
+        ic = "<h2>Müşteri yorumları</h2>" + yorum_ozet(liste) + '<div class="revgrid">' + "".join(yorum_kart(y) for y in liste) + "</div>"
+    return ic + yorum_cta(hizmet, ilce)
 
 # ---------------------------------------------------------------- ANA SAYFA
 home_faq=[
@@ -335,20 +393,22 @@ home_body=f"""
 """+"".join(f'<a class="card" style="text-decoration:none" href="/hizmetler/{s["slug"]}/"><div class="ic">{s["ikon"]}</div><h3>{e(s["ad"])}</h3><p>{e(s["kisa"])}</p></a>' for s in SERVICES)+f"""
  </div></div></section>
 
-<section class="alt" id="bolgeler"><div class="wrap">
+{yorum_bolumu()}
+
+<section id="bolgeler"><div class="wrap">
  <h2>Bursa'da Hizmet Bölgelerimiz</h2>
  <p class="lead">Mudanya merkezli olarak Bursa'nın tüm ilçelerine gelir hizmet veriyoruz. Mahalle ve bölge bilgisi için ilçe sayfalarına bakın.</p>
  {link_grid(DIST_LINKS)}
  <p class="lead" style="margin-top:16px">Tüm bölgeleri görmek için <a href="/bursa-su-tesisatcisi/"><strong>Bursa su tesisatçısı hizmet bölgeleri</strong></a> sayfasına gidin.</p>
 </div></section>
 
-<section id="rehber"><div class="wrap">
+<section class="alt" id="rehber"><div class="wrap">
  <h2>Su Tesisatı Rehberi</h2>
  <p class="lead">En çok sorulan sorulara kısa ve anlaşılır yanıtlar.</p>
  {link_grid([(g["h1"],f"/rehber/{g['slug']}/") for g in GUIDES])}
 </div></section>
 
-<section class="alt" id="saatler"><div class="wrap two">
+<section id="saatler"><div class="wrap two">
  <div><h2>Çalışma Saatleri</h2><p class="lead" style="margin-bottom:16px">Acil durumlarda öncelikle arayın.</p>{HOURS_TABLE}</div>
  <div><h2>Neden Su Tesisatçısı ES?</h2>
   <div class="card"><h3>Evinize gelir</h3><p>Sabit bir dükkâna gitmenize gerek yok; arızayı adresinizde çözeriz.</p></div><br>
@@ -357,7 +417,7 @@ home_body=f"""
  </div>
 </div></section>
 
-<section id="sss"><div class="wrap">
+<section class="alt" id="sss"><div class="wrap">
  <h2>Sık Sorulan Sorular</h2>
  <p class="lead">Aklınıza takılanları kısaca yanıtladık.</p>
  {faq_html(home_faq)}
@@ -391,6 +451,7 @@ for s in SERVICES:
 """+"".join(f"<h2>{e(h)}</h2><p>{e(p)}</p>" for h,p in s["bolumler"])+f"""
 <h2>{e(s['ad'])} kapsamında yaptıklarımız</h2><ul>{''.join(f'<li>{e(m)}</li>' for m in s['madde'])}</ul>
 <h2>Hizmet verdiğimiz bölgeler</h2><p>Bu hizmeti Bursa'da şu ilçelerde veriyoruz:</p>{link_grid(DIST_LINKS)}
+{yorum_blok(hizmet=s["slug"])}
 {rel_html}
 <h2>Diğer hizmetlerimiz</h2>{link_grid([l for l in SVC_LINKS if l[1]!=path])}
 </div></section>
@@ -417,6 +478,7 @@ for d in DISTRICTS:
 <h2>{e(d['ad'])}{loc(d['ad'])} su tesisatı hizmeti</h2><p>{e(d['ozel'])}</p>
 <p>{e(d['ad'])}{loc(d['ad'])} verdiğimiz hizmetler:</p>{link_grid(SVC_LINKS)}
 {mah_html}
+{yorum_blok(ilce=d["slug"])}
 <h2>{e(d['ad'])} çalışma saatleri</h2>{HOURS_TABLE}
 <h2>Diğer hizmet bölgelerimiz</h2>{link_grid([l for l in DIST_LINKS if l[1]!=path])}
 </div></section>
@@ -481,6 +543,72 @@ for g in GUIDES:
 <section class="alt"><div class="wrap"><h2>Sık Sorulan Sorular</h2>{faq_html(g['sss'])}</div></section>"""
     page(path,g["title"],g["desc"],body,[crld,jsonld_sss(g["sss"]),jsonld_article(g,path)])
     pages.append(path)
+
+# ---------------------------------------------------------------- YORUM YAZ SAYFASI
+def noindex_page(path, title, body, extra_head=""):
+    page(path, title, "Su Tesisatçısı ES hizmeti hakkında yorum yazın.", body, [])
+    p=os.path.join(OUT,path.strip("/"),"index.html")
+    t=open(p,encoding="utf-8").read().replace('<meta name="theme-color"','<meta name="robots" content="noindex,follow">\n<meta name="theme-color"',1)
+    open(p,"w",encoding="utf-8").write(t)
+
+_svc_opts="".join(f'<option value="{s["slug"]}">{html.escape(s["ad"])}</option>' for s in SERVICES)
+_dst_opts="".join(f'<option value="{d["slug"]}">{html.escape(d["ad"])}</option>' for d in DISTRICTS)
+cr,crld=crumbs([("Ana Sayfa","/"),("Yorum Yaz","/yorum-yap/")])
+form_body=cr+f"""
+<div class="page-hero"><div class="wrap"><h1>Hizmetimizi Değerlendirin</h1>
+<p>Su Tesisatçısı ES'den hizmet aldıysanız deneyiminizi paylaşın. Yorumunuz kontrol edildikten sonra sitede yayınlanır.</p></div></div>
+<section><div class="wrap prose">
+<form id="yf" class="yform" novalidate>
+ <label>Adınız (soyadınızın baş harfi yeterli, örn. Ahmet K.)<input name="ad" required maxlength="40" autocomplete="given-name"></label>
+ <label>Hangi hizmeti aldınız?<select name="hizmet"><option value="">Seçin</option>{_svc_opts}</select></label>
+ <label>İlçe<select name="ilce"><option value="">Seçin</option>{_dst_opts}</select></label>
+ <label>Mahalle (isteğe bağlı)<input name="mahalle" maxlength="40"></label>
+ <fieldset><legend>Puanınız</legend><div class="starpick">
+  <input type="radio" name="puan" id="p5" value="5"><label for="p5" title="5 yıldız">★</label>
+  <input type="radio" name="puan" id="p4" value="4"><label for="p4" title="4 yıldız">★</label>
+  <input type="radio" name="puan" id="p3" value="3"><label for="p3" title="3 yıldız">★</label>
+  <input type="radio" name="puan" id="p2" value="2"><label for="p2" title="2 yıldız">★</label>
+  <input type="radio" name="puan" id="p1" value="1"><label for="p1" title="1 yıldız">★</label>
+ </div></fieldset>
+ <label>Yorumunuz<textarea name="yorum" rows="5" required minlength="20" maxlength="800" placeholder="Ne yapıldı, nasıl bir deneyim yaşadınız? (en az 20 karakter)"></textarea></label>
+ <input type="text" name="web" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+ <label class="chk"><input type="checkbox" name="onay" required> Adımın ve yorumumun sitede yayınlanmasını kabul ediyorum. Yorumumun gerçek bir deneyime dayandığını onaylıyorum.</label>
+ <button class="btn call" type="submit">Yorumu Gönder</button>
+ <p id="ymsg" class="note" style="display:none"></p>
+</form>
+<p style="margin-top:18px"><small>Telefon numaranız veya adresiniz yayınlanmaz. Yalnızca yazdığınız ad, puan ve yorum görünür.</small></p>
+</div></section>
+<script>
+(function(){{
+ var EP={_json.dumps(FORM_ENDPOINT)}, WA="https://wa.me/905318547521?text=";
+ var p=new URLSearchParams(location.search), f=document.getElementById('yf');
+ if(p.get('hizmet'))f.hizmet.value=p.get('hizmet'); if(p.get('ilce'))f.ilce.value=p.get('ilce');
+ f.addEventListener('submit',function(ev){{
+  ev.preventDefault(); var m=document.getElementById('ymsg'); m.style.display='block';
+  if(f.web.value){{return;}}
+  var puan=(f.puan.value||''); 
+  if(!f.ad.value.trim()||!puan||f.yorum.value.trim().length<20||!f.onay.checked){{m.textContent='Lütfen adınızı, puanınızı, en az 20 karakterlik yorumunuzu yazın ve onay kutusunu işaretleyin.';return;}}
+  var d={{ad:f.ad.value.trim(),hizmet:f.hizmet.value,ilce:f.ilce.value,mahalle:f.mahalle.value.trim(),puan:+puan,yorum:f.yorum.value.trim()}};
+  if(EP){{
+   fetch(EP,{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify(d)}})
+    .then(function(r){{if(!r.ok)throw 0;m.textContent='Teşekkürler! Yorumunuz alındı; kontrol edildikten sonra yayınlanacak.';f.reset();}})
+    .catch(function(){{m.textContent='Gönderilemedi. Lütfen tekrar deneyin veya WhatsApp\\'tan yazın.';}});
+  }} else {{
+   var t='YENİ YORUM\\nAd: '+d.ad+'\\nPuan: '+d.puan+'/5\\nHizmet: '+(f.hizmet.selectedOptions[0].text)+'\\nİlçe: '+(f.ilce.selectedOptions[0].text)+(d.mahalle?'\\nMahalle: '+d.mahalle:'')+'\\nYorum: '+d.yorum+'\\n(Yayınlanmasını onaylıyorum)';
+   m.textContent='WhatsApp açılıyor. Mesajı göndermeniz yeterli; yorumunuz kontrol edildikten sonra yayınlanacak.';
+   window.open(WA+encodeURIComponent(t),'_blank');
+  }}
+ }});
+}})();
+</script>"""
+noindex_page("/yorum-yap/","Yorum Yaz | Su Tesisatçısı ES",form_body)
+
+if YORUMLAR:
+    cr,crld=crumbs([("Ana Sayfa","/"),("Müşteri Yorumları","/yorumlar/")])
+    body=cr+f"""<div class="page-hero"><div class="wrap"><h1>Müşteri Yorumları</h1><p>Su Tesisatçısı ES'den hizmet alan müşterilerin gerçek yorumları.</p></div></div>
+<section><div class="wrap prose">{yorum_ozet(YORUMLAR)}<div class="revgrid">{''.join(yorum_kart(y) for y in YORUMLAR)}</div>{yorum_cta()}</div></section>"""
+    page("/yorumlar/","Müşteri Yorumları | Su Tesisatçısı ES","Su Tesisatçısı ES müşterilerinin gerçek yorumları: Bursa'da su tesisatı, gider açma ve tamir deneyimleri.",body,[crld])
+    pages.append("/yorumlar/")
 
 # ---------------------------------------------------------------- 404, SITEMAP, ROBOTS
 open(os.path.join(OUT,"404.html"),"w",encoding="utf-8").write(f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Sayfa bulunamadı | Su Tesisatçısı ES</title><link rel="stylesheet" href="/assets/style.css"></head><body><div class="wrap" style="padding:60px 20px;text-align:center"><h1>Sayfa bulunamadı</h1><p style="margin:14px 0">Aradığınız sayfa yok. <a href="/"><strong>Ana sayfaya dönün</strong></a> ya da hemen arayın: <a href="tel:{TEL_LINK}"><strong>{TEL}</strong></a></p></div></body></html>""")

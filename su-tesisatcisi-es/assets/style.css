@@ -63,3 +63,22 @@ footer{background:#071b3d;color:#9db4d6;text-align:center;padding:24px 0;font-si
 .links a:hover{border-color:var(--cyan)}
 .nav-links{display:none}
 @media(min-width:760px){.nav-links{display:flex;gap:18px;margin-left:auto;margin-right:18px}.nav-links a{text-decoration:none;font-size:.95rem}}
+
+.revgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0}
+.rev{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.rev p{margin:8px 0 12px;color:var(--ink)}
+.rev-by{display:flex;flex-direction:column;font-size:.88rem;color:#5a6d86}
+.rev-by strong{color:var(--navy)}
+.stars{color:#f5a623;letter-spacing:2px;font-size:1.05rem}
+.rev-sum{margin:8px 0}
+.yform{display:grid;gap:14px;max-width:560px}
+.yform label{display:grid;gap:6px;font-weight:700;color:var(--navy);font-size:.95rem}
+.yform input,.yform select,.yform textarea{font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:400;color:var(--ink)}
+.yform .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.9rem}
+.yform .chk input{margin-top:4px}
+.yform button{border:0;cursor:pointer}
+fieldset{border:0}legend{font-weight:700;color:var(--navy);margin-bottom:6px}
+.starpick{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:2px}
+.starpick input{position:absolute;opacity:0}
+.starpick label{font-size:2.2rem;color:#cbd5e1;cursor:pointer;line-height:1}
+.starpick input:checked~label,.starpick label:hover,.starpick label:hover~label{color:#f5a623}
