@@ -88,3 +88,10 @@
 .detail-article table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}
 .detail-article th,.detail-article td{padding:10px 12px;text-align:left;border:1px solid #d9e9ed;vertical-align:top}
 .detail-article th{background:#eaf8f8}
+
+/* Tüm hizmetler bölümü */
+.svc-all{background:#f2f9fa}.svc-list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.svc-item{background:#fff;border:1px solid #d9e9ed;border-radius:16px;padding:20px}
+.svc-item h3{font-size:19px;margin:0 0 8px}.svc-item h3 a{color:#071d2b;text-decoration:none}.svc-item h3 a:hover{color:#008b91;text-decoration:underline}
+.svc-item p{margin:0;font-size:16px;line-height:1.55;color:#4d6874}.svc-note{text-align:center;margin:26px auto 0;max-width:760px;color:#4d6874}
+@media(max-width:950px){.svc-list{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.svc-list{grid-template-columns:1fr}}
