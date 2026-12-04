@@ -2,12 +2,43 @@
   "source": "Google Business Profile",
   "open_status": "OPEN",
   "regular_hours": [
-    {"open_day": "MONDAY", "open": "09:00", "close_day": "MONDAY", "close": "22:00"},
-    {"open_day": "TUESDAY", "open": "09:00", "close_day": "TUESDAY", "close": "22:00"},
-    {"open_day": "WEDNESDAY", "open": "09:00", "close_day": "WEDNESDAY", "close": "22:00"},
-    {"open_day": "THURSDAY", "open": "09:00", "close_day": "THURSDAY", "close": "22:00"},
-    {"open_day": "FRIDAY", "open": "09:00", "close_day": "FRIDAY", "close": "22:00"},
-    {"open_day": "SATURDAY", "open": "09:00", "close_day": "SATURDAY", "close": "22:00"}
+    {
+      "open_day": "MONDAY",
+      "open": "09:00",
+      "close_day": "MONDAY",
+      "close": "19:00"
+    },
+    {
+      "open_day": "TUESDAY",
+      "open": "09:00",
+      "close_day": "TUESDAY",
+      "close": "19:00"
+    },
+    {
+      "open_day": "WEDNESDAY",
+      "open": "09:00",
+      "close_day": "WEDNESDAY",
+      "close": "19:00"
+    },
+    {
+      "open_day": "THURSDAY",
+      "open": "09:00",
+      "close_day": "THURSDAY",
+      "close": "19:00"
+    },
+    {
+      "open_day": "FRIDAY",
+      "open": "09:00",
+      "close_day": "FRIDAY",
+      "close": "19:00"
+    },
+    {
+      "open_day": "SATURDAY",
+      "open": "09:00",
+      "close_day": "SATURDAY",
+      "close": "19:00"
+    }
   ],
-  "special_hours": []
+  "special_hours": [],
+  "synced_at": "2026-12-04T07:46:55.289998+00:00"
 }
