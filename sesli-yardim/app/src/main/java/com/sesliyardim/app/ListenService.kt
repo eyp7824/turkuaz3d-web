@@ -81,11 +81,12 @@ class ListenService: Service() {
         }
         // Speaker embedding is a best-effort filter, not secure authentication.
         status="Duyulan: $raw"
+        var sc=0.0;var thr=0.55f
         run{
             val profiles=Prefs.profiles(this);if(profiles.size<5){status="Önce sesinizi tanıtın (3. düğme)";return}
             if(frames<35||v.isEmpty()||v.any{!it.isFinite()})return
-            val thr=Prefs.of(this).getFloat("spkthr",0.55f)
-            val sc=profiles.map{Commands.cosine(it,v)}.sortedDescending().take(3).average()
+            thr=Prefs.of(this).getFloat("spkthr",0.55f)
+            sc=profiles.map{Commands.cosine(it,v)}.sortedDescending().take(3).average()
             if(sc<thr){status=String.format("Başka ses, yok sayıldı (%.2f<%.2f): %s",sc,thr,raw);return}
             status=String.format("Duyulan (ses %.2f): %s",sc,raw)
         }
@@ -104,7 +105,7 @@ class ListenService: Service() {
             if(text=="evet"||text=="onayla")place(p) else say("Arama iptal edildi.");return
         }
         if(now>=pendingUntil)pending=null
-        if(command==null && now>armedUntil)return
+        if(command==null && now>armedUntil && !(sc>=thr+0.03 && Commands.callTarget(text)!=null))return
         val c=command?:text
         if(c.isEmpty()){say("Dinliyorum."){armedUntil=SystemClock.elapsedRealtime()+12000};return}
         armedUntil=0

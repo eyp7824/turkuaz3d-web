@@ -19,9 +19,11 @@ object Commands {
         return null
     }
     fun callTarget(s: String): String? {
-        val n = norm(s)
-        if (!n.endsWith(" ara")) return null
-        return n.removeSuffix(" ara").trim().takeIf { it.isNotBlank() && !it.any(Char::isDigit) }
+        var n = norm(s)
+        for (suf in listOf(" telefon et"," telefon ac"," aramak istiyorum"," aramak istiyorum"," arar misin"," ara"," cagir"," ac")) {
+            if (n.endsWith(suf)) { n = n.removeSuffix(suf).trim(); return n.takeIf { it.isNotBlank() && !it.any(Char::isDigit) } }
+        }
+        return null
     }
     fun nameForms(s: String): Set<String> {
         val n = norm(s)
