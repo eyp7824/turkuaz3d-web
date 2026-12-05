@@ -1,0 +1,11 @@
+{
+  "name": "turkuaz-eklentiler",
+  "owner": { "name": "Turkuaz 3D" },
+  "plugins": [
+    {
+      "name": "telefon",
+      "source": "./",
+      "description": "Android telefonu Claude ile yönet (ADB üzerinden)."
+    }
+  ]
+}

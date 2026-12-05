@@ -1,0 +1,6 @@
+{
+  "name": "telefon",
+  "version": "0.1.0",
+  "description": "Claude'un Android telefonu ADB ile kullanmasını sağlar: ekranı görme, dokunma, yazma, uygulama açma, arama/SMS başlatma. Eller kullanılamadığında telefonu sesli/yazılı komutla yönetmek için.",
+  "author": { "name": "Turkuaz 3D" }
+}
