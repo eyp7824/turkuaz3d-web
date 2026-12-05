@@ -9,6 +9,8 @@
         </intent>
     </queries>
     <application android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
         android:label="Telefon Köprüsü"
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
