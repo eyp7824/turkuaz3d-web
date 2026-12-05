@@ -26,6 +26,19 @@ Arama ve SMS **yalnızca hazırlanır**; son adım için Claude kullanıcıdan o
 
 Birden fazla cihaz varsa `TELEFON_SERIAL=ip:port` ortam değişkenini ayarla.
 
+## Redmi / Xiaomi (HyperOS) için ek ayarlar
+
+Redmi Note 15'te dokunma, kaydırma ve yazma için şunlar şart:
+
+1. Ayarlar → Telefon hakkında → **HyperOS sürümü**'ne 7 kez dokun (Geliştirici seçenekleri açılır).
+2. Ayarlar → Ek ayarlar → Geliştirici seçenekleri:
+   - **USB hata ayıklama** aç
+   - **USB hata ayıklama (Güvenlik ayarları)** aç (bunsuz `INJECT_EVENTS` hatası alınır; Mi hesabı ve SIM kart gerekebilir)
+   - **Kablosuz hata ayıklama** aç (Wi-Fi'ye bağlıyken)
+   - **USB yükleme** aç (isteğe bağlı)
+3. Pil tasarrufu: Ayarlar → Uygulamalar → Tüm uygulamalar → ilgili uygulama → Pil → *Kısıtlama yok*; yoksa HyperOS arka planda kapatabilir.
+4. Kablosuz hata ayıklama bazen telefon yeniden başlayınca veya Wi-Fi değişince kapanır; yeniden eşleştirmen gerekebilir.
+
 ## Notlar
 - Türkçe karakterli yazım için telefona *ADBKeyBoard* uygulaması gerekir (ASCII metin onsuz çalışır).
 - Kilit açma (PIN/parmak izi) bilerek yok; `uyandir` yalnızca ekranı açar.
