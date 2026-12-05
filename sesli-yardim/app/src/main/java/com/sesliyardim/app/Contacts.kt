@@ -21,7 +21,10 @@ object Contacts {
         val n=Commands.norm(target); val a=aliases(c).optJSONObject(n)
         val people=all(c)
         if(a!=null) return people.filter{it.number==a.optString("number")&&it.name==a.optString("name")}.take(1)
-        return people.filter{n in Commands.nameForms(it.name)}.distinctBy{it.number}
+        val base=Regex("(yi|yu|ni|nu|i|u)$").replace(n,"")
+        val kin=mapOf("anne" to listOf("anne","annem","anneciğim","annecigim","anne"),"annem" to listOf("annem","anne"),"baba" to listOf("baba","babam"),"babam" to listOf("babam","baba"),"esim" to listOf("esim","karim","kocam"),"kardesim" to listOf("kardesim","kardes"))
+        val keys=(kin[base]?:kin[n]?:listOf(base,n)).map{Commands.norm(it)}.toSet()+setOf(n,base)
+        return people.filter{p->val pn=Commands.norm(p.name);pn in keys||keys.any{k->k in Commands.nameForms(p.name)}}.distinctBy{it.number}
     }
     fun caller(c:Context,number:String?):String {
         if(number.isNullOrBlank())return "Gizli veya bilinmeyen numara"

@@ -78,10 +78,13 @@ class ListenService: Service() {
             };return
         }
         // Speaker embedding is a best-effort filter, not secure authentication.
-        val profiles=Prefs.profiles(this);if(profiles.size<5){status="Önce sesinizi tanıtın";return}
-        if(frames<35||v.isEmpty()||v.any{!it.isFinite()})return
-        val scores=profiles.map{Commands.cosine(it,v)}.sortedDescending()
-        if(scores.take(3).average()<0.72){status="Ses doğrulanamadı";return}
+        status="Duyulan: $raw"
+        if(Prefs.of(this).getBoolean("spkgate",false)){
+            val profiles=Prefs.profiles(this);if(profiles.size<5){status="Önce sesinizi tanıtın";return}
+            if(frames<35||v.isEmpty()||v.any{!it.isFinite()})return
+            val scores=profiles.map{Commands.cosine(it,v)}.sortedDescending()
+            if(scores.take(3).average()<0.6){status="Ses doğrulanamadı: $raw";return}
+        }
         val wake=Prefs.of(this).getString("wake","asistan")?:"asistan"
         val command=Commands.stripWake(text,wake)
         if(PhoneService.ringing()){
