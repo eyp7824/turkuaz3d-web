@@ -1,0 +1,50 @@
+name: Telefon eklentisi (APK + röle)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'telefon-eklentisi/android/**'
+      - 'telefon-eklentisi/relay/**'
+      - '.github/workflows/telefon-eklentisi.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: APK derle
+        working-directory: telefon-eklentisi/android
+        run: gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Telefon-Koprusu-APK
+          path: telefon-eklentisi/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+  role:
+    # Cloudflare sırları (CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, TELEFON_TOKEN) tanımlıysa röleyi yayınlar.
+    runs-on: ubuntu-latest
+    env:
+      HAS_SECRETS: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.TELEFON_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: env.HAS_SECRETS == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: telefon-eklentisi/relay
+          command: deploy
+          secrets: TOKEN
+        env:
+          TOKEN: ${{ secrets.TELEFON_TOKEN }}
+      - if: env.HAS_SECRETS != 'true'
+        run: echo 'Röle yayınlanmadı: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID ve TELEFON_TOKEN sırlarını ekle.' >> "$GITHUB_STEP_SUMMARY"

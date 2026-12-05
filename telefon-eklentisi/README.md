@@ -1,46 +1,51 @@
-# Telefon eklentisi (Android)
+# Telefon eklentisi (Android, bilgisayarsız)
 
-Claude Code'un Android telefonunu ADB ile kullanmasını sağlar. Ekran görüntüsü, ekran öğelerini okuma,
-dokunma/kaydırma/yazma, uygulama açma, URL açma, çevirici ve SMS taslağı, bildirim okuma.
-Arama ve SMS **yalnızca hazırlanır**; son adım için Claude kullanıcıdan onay ister.
+Claude, telefonundaki **Telefon Köprüsü** uygulamasıyla internet üzerinden doğrudan konuşur. Arada bilgisayar yok.
 
-## Kurulum
+    Claude --(HTTPS)--> Cloudflare rölesi <--(HTTPS, telefon sürekli dinler)-- Telefon Köprüsü uygulaması
 
-**Bilgisayarda:** Android platform-tools kur (`adb` PATH'te olsun).
+Yapabildikleri: ekranı okuma ve görüntü alma, dokunma/kaydırma, yazma (Türkçe dahil), geri/ana ekran,
+uygulama ve bağlantı açma, bildirimleri okuma, çevirici ve SMS taslağı hazırlama, ekranı uyandırma.
+Arama ve SMS yalnızca **hazırlanır**; göndermeden önce Claude senden onay ister. PIN/parola girmez.
 
-**Telefonda (Android 11+):** Ayarlar → Geliştirici seçenekleri → *Kablosuz hata ayıklama* aç →
-*Eşleştirme koduyla eşleştir* → bilgisayarda:
+## Parçalar
+| Klasör | Ne |
+|---|---|
+| `android/` | Telefona kurulan uygulama (Java, erişilebilirlik servisi) |
+| `relay/` | Cloudflare Worker rölesi (Durable Object) |
+| `server/` + `skills/` | Claude'un kullandığı eklenti (MCP aracı + talimatlar) |
 
-    adb pair IP:EŞLEŞTİRME_PORTU      # kodu gir
-    adb connect IP:BAĞLANTI_PORTU
+## Kurulum (bir kez)
 
-(Claude'a da "telefona bağlan" diyip `eslestir` / `baglan` araçlarını kullandırabilirsin.)
+**1) Gizli anahtar seç:** uzun rastgele bir metin (ör. 40 karakter). Her yerde aynısı kullanılacak.
 
-**Evin dışından:** Hem bilgisayara hem telefona Tailscale kur; telefonun Tailscale IP'siyle bağlan.
+**2) Röleyi yayınla** (Cloudflare hesabı gerekir). GitHub → Settings → Secrets → Actions'a ekle:
+`CLOUDFLARE_API_TOKEN` (Workers düzenleme izni), `CLOUDFLARE_ACCOUNT_ID`, `TELEFON_TOKEN` (1. adımdaki anahtar).
+Sonra Actions → *Telefon eklentisi (APK + röle)* → Run workflow. Röle adresi
+`https://turkuaz-telefon-role.<hesap>.workers.dev` olur. (Bilgisayarda: `cd relay && npx wrangler secret put TOKEN && npx wrangler deploy`.)
 
-**Eklentiyi ekle (Claude Code):**
+**3) Uygulamayı telefona kur:** aynı workflow'un çıktısındaki `Telefon-Koprusu-APK` dosyasını (app-debug.apk)
+telefonda indirip aç ("bilinmeyen kaynaklardan yükle" izni istenirse ver). Uygulamayı aç:
+1. Röle adresini ve anahtarı yaz → **Kaydet**
+2. **Erişilebilirlik** → *Telefon Köprüsü* → aç
+3. **Bildirim erişimi** → *Telefon Köprüsü* → aç
 
-    /plugin marketplace add eyp7824/turkuaz3d-web   # marketplace.json telefon-eklentisi/ içinde
-    # ya da yerelde: /plugin marketplace add ./telefon-eklentisi
-    /plugin install telefon@turkuaz-eklentiler
+**4) Claude'a bağla:** Claude Code ortamında `TELEFON_ROLE_URL` ve `TELEFON_TOKEN` değişkenlerini ayarla, sonra
+`/plugin marketplace add ./telefon-eklentisi` ve `/plugin install telefon@turkuaz-eklentiler`. Bulut oturumunda
+ortamın ağ izinlerine röle adresini (`*.workers.dev` alan adı) ekle.
 
-Birden fazla cihaz varsa `TELEFON_SERIAL=ip:port` ortam değişkenini ayarla.
+## Redmi / Xiaomi (HyperOS) ayarları
+- Uygulama bilgisi → **Pil tasarrufu → Kısıtlama yok**; **Otomatik başlat** açık; son uygulamalarda uygulamayı kilitle.
+- Uygulama bilgisi → Diğer izinler → **Arka planda açılır pencere göster** ve **Kilit ekranında göster**: izin ver
+  (yoksa uygulama açma komutları arka planda engellenebilir).
+- Erişilebilirlik servisi bazen güncellemeden sonra kapanır; kapanırsa tekrar aç.
 
-## Redmi / Xiaomi (HyperOS) için ek ayarlar
+## Güvenlik
+- Erişilebilirlik izni çok güçlüdür: bu uygulama ekrandaki her şeyi okuyup dokunabilir. Anahtarı kimseyle paylaşma;
+  anahtarı bilen kişi telefonu yönetebilir. Şüphede anahtarı değiştir (secret + uygulama).
+- Kilit açma (PIN/parmak izi) bilerek yok: telefon kilitliyken sadece ekranı uyandırabilir.
+- Röle yalnızca anahtarla çalışır, mesajları saklamaz (bellekte, ~25 sn).
 
-Redmi Note 15'te dokunma, kaydırma ve yazma için şunlar şart:
-
-1. Ayarlar → Telefon hakkında → **HyperOS sürümü**'ne 7 kez dokun (Geliştirici seçenekleri açılır).
-2. Ayarlar → Ek ayarlar → Geliştirici seçenekleri:
-   - **USB hata ayıklama** aç
-   - **USB hata ayıklama (Güvenlik ayarları)** aç (bunsuz `INJECT_EVENTS` hatası alınır; Mi hesabı ve SIM kart gerekebilir)
-   - **Kablosuz hata ayıklama** aç (Wi-Fi'ye bağlıyken)
-   - **USB yükleme** aç (isteğe bağlı)
-3. Pil tasarrufu: Ayarlar → Uygulamalar → Tüm uygulamalar → ilgili uygulama → Pil → *Kısıtlama yok*; yoksa HyperOS arka planda kapatabilir.
-4. Kablosuz hata ayıklama bazen telefon yeniden başlayınca veya Wi-Fi değişince kapanır; yeniden eşleştirmen gerekebilir.
-
-## Notlar
-- Türkçe karakterli yazım için telefona *ADBKeyBoard* uygulaması gerekir (ASCII metin onsuz çalışır).
-- Kilit açma (PIN/parmak izi) bilerek yok; `uyandir` yalnızca ekranı açar.
-- Bu eklenti telefona tam erişim verir; yalnızca güvendiğin bilgisayarda kullan.
-- Eller kullanılamıyorsa: Claude mobil/masaüstü uygulamasındaki sesli konuşma ile birlikte kullanılabilir.
+## Sınırlar
+- Telefon internete bağlı ve ekran kilidi açık olmalı; kilitliyse Claude senden kilidi açmanı ister.
+- Banka gibi bazı uygulamalar erişilebilirlik servislerini bilerek engeller; ekranı boş gösterebilir.

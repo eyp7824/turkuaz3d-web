@@ -2,7 +2,11 @@
   "mcpServers": {
     "telefon": {
       "command": "python3",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/server/phone_mcp.py"]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/phone_mcp.py"],
+      "env": {
+        "TELEFON_ROLE_URL": "${TELEFON_ROLE_URL}",
+        "TELEFON_TOKEN": "${TELEFON_TOKEN}"
+      }
     }
   }
 }
