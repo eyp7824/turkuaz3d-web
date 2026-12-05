@@ -36,7 +36,7 @@ class MainActivity:BaseActivity(){
         button("3  •  Sesimi tanıt"){AlertDialog.Builder(this).setTitle("Kişiye özel ses profili").setMessage("Sessiz bir ortamda, aralarda kısa duraklamalarla beş uzun Türkçe cümle söyleyin. Örnek: Bugün ailemle konuşmak ve telefonumu sesimle kullanmak istiyorum. Ham ses kayıt edilmez. Ses profili kimlik güvenliği garantisi değildir.").setPositiveButton("Başla"){_,_->startListen(true)}.setNegativeButton("Vazgeç",null).show()}
         button("4  •  Dinlemeyi başlat"){startListen(false)}
         button("Dinlemeyi durdur"){stopService(Intent(this,ListenService::class.java))}
-        button("Türkçe asistan sesini dinle"){Offline.speak(this,"Merhaba. Sesli yardıma hoş geldiniz. Anneniz sizi arıyor. Aramayı cevaplamak için cevapla deyin."){if(!it)toast("Ses motoru çalışmadı")}}
+        button("Türkçe asistan sesini dinle"){Offline.speak(this,"Merhaba. Sesli yardıma hoş geldiniz. Anneniz sizi arıyor. Aramayı cevaplamak için cevapla deyin."){if(!it)toast("Ses motoru çalışmadı: "+Offline.lastError)}}
         label("Rehber ve komutlar",24,true)
         button("Anne, baba veya özel isim tanımla"){alias()}
         button("Uyandırma sözcüğünü değiştir"){val e=EditText(this).apply{setText(Prefs.of(this@MainActivity).getString("wake","asistan"));setSingleLine()};AlertDialog.Builder(this).setTitle("Uyandırma sözcüğü").setMessage("Türkçe modelde ‘Asistan’ önerilir. ‘ChatGPT’ veya başka bir sözcük seçilebilir; algılama başarısı test edilmelidir.").setView(e).setPositiveButton("Kaydet"){_,_->val v=e.text.toString().trim();if(Commands.norm(v).isNotEmpty())Prefs.of(this).edit().putString("wake",v).apply()}.setNegativeButton("Vazgeç",null).show()}

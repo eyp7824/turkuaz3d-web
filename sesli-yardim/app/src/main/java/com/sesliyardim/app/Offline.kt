@@ -18,6 +18,7 @@ object Offline {
     private val executor = Executors.newSingleThreadExecutor()
     private val ui = Handler(Looper.getMainLooper())
     @Volatile var speaking = false; private set
+    @Volatile var lastError = ""
     private var tts: OfflineTts? = null
     @Synchronized fun model(context: Context, name: String): File {
         val out = File(context.filesDir, "models-v1/$name")
@@ -46,14 +47,14 @@ object Offline {
                 val p=Prefs.of(ctx)
                 val audio=tts!!.generate(text,0,p.getFloat("speed",1f).coerceIn(.75f,1.25f))
                 if(audio.samples.isEmpty()) throw IllegalStateException("Ses boş")
-                track=AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(audio.sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()).setBufferSizeInBytes(audio.samples.size*4).setTransferMode(AudioTrack.MODE_STATIC).build()
+                track=AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(audio.sampleRate).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()).setBufferSizeInBytes(audio.samples.size*4).setTransferMode(AudioTrack.MODE_STATIC).build()
                 track.setVolume(p.getFloat("volume",1f).coerceIn(.2f,1f))
                 val written=track.write(audio.samples,0,audio.samples.size,AudioTrack.WRITE_BLOCKING)
                 check(written>0)
                 track.play(); val deadline=android.os.SystemClock.elapsedRealtime()+audio.samples.size*1000L/audio.sampleRate+1500
                 while(track.playbackHeadPosition<written && android.os.SystemClock.elapsedRealtime()<deadline) Thread.sleep(30)
                 ok=true
-            } catch(e:Throwable) { android.util.Log.e("SesliYardim","TTS error",e) }
+            } catch(e:Throwable) { android.util.Log.e("SesliYardim","TTS error",e); lastError=e.toString() }
             finally { runCatching{track?.release()}; speaking=false; ui.post{done(ok)} }
         }
     }
