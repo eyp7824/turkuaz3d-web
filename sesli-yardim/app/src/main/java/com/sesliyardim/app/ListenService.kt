@@ -73,17 +73,21 @@ class ListenService: Service() {
         if(enrolling){
             if(frames<100||v.isEmpty()||v.any{!it.isFinite()}){status="Daha uzun ve net bir cümle söyleyin";return}
             synchronized(samples){samples.add(v);sampleCount=samples.size
-                if(samples.size>=5){Prefs.saveProfiles(this,samples.toList());enrolling=false;say("Ses profiliniz kaydedildi. Sesli yardım hazır.")}
+                if(samples.size>=5){Prefs.saveProfiles(this,samples.toList());
+                    val loo=samples.indices.map{i->samples.indices.filter{it!=i}.map{j->Commands.cosine(samples[i],samples[j])}.average()}
+                    Prefs.of(this).edit().putFloat("spkthr",(loo.minOrNull()!!-0.04).coerceIn(0.40,0.70).toFloat()).apply();enrolling=false;say("Ses profiliniz kaydedildi. Sesli yardım hazır.")}
                 else status="Ses örneği $sampleCount / 5. Bir cümle daha söyleyin."
             };return
         }
         // Speaker embedding is a best-effort filter, not secure authentication.
         status="Duyulan: $raw"
-        if(Prefs.of(this).getBoolean("spkgate",false)){
-            val profiles=Prefs.profiles(this);if(profiles.size<5){status="Önce sesinizi tanıtın";return}
+        run{
+            val profiles=Prefs.profiles(this);if(profiles.size<5){status="Önce sesinizi tanıtın (3. düğme)";return}
             if(frames<35||v.isEmpty()||v.any{!it.isFinite()})return
-            val scores=profiles.map{Commands.cosine(it,v)}.sortedDescending()
-            if(scores.take(3).average()<0.6){status="Ses doğrulanamadı: $raw";return}
+            val thr=Prefs.of(this).getFloat("spkthr",0.55f)
+            val sc=profiles.map{Commands.cosine(it,v)}.sortedDescending().take(3).average()
+            if(sc<thr){status=String.format("Başka ses, yok sayıldı (%.2f<%.2f): %s",sc,thr,raw);return}
+            status=String.format("Duyulan (ses %.2f): %s",sc,raw)
         }
         val wake=Prefs.of(this).getString("wake","asistan")?:"asistan"
         val command=Commands.stripWake(text,wake)
