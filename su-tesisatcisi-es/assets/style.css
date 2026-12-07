@@ -106,7 +106,9 @@ fieldset{border:0}legend{font-weight:700;color:var(--navy);margin-bottom:6px}
 .whatsapp-float svg{width:30px;height:30px;fill:#fff}
 .call-float{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 66px);z-index:90;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:#0a84d6;border:3px solid #fff;box-shadow:0 6px 22px #062b3170;transition:transform .2s}
 .call-float svg{width:25px;height:25px;fill:#fff}
-.whatsapp-float:hover,.call-float:hover{transform:scale(1.08)}
+.mail-float{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 132px);z-index:90;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#f59e0b;border:3px solid #fff;box-shadow:0 6px 22px #062b3170;transition:transform .2s}
+.mail-float svg{width:30px;height:30px;fill:#fff}
+.whatsapp-float:hover,.call-float:hover,.mail-float:hover{transform:scale(1.08)}
 .svgic{width:56px;height:56px;display:block;margin-bottom:8px}
 .hero-grid{display:grid;grid-template-columns:1fr;gap:20px;align-items:center}
 .hero-art{display:none}
