@@ -213,7 +213,7 @@ def jsonld_article(g,path):
 
 PLUMBER = """{
  "@context":"https://schema.org","@type":"Plumber","name":"Su Tesisatçısı ES",
- "url":"%s/","telephone":"+905318547521","foundingDate":"2008-02","logo":"%s/assets/logo.png","image":"%s/assets/og.jpg","paymentAccepted":"Cash",
+ "url":"%s/","telephone":"+905318547521","email":"bilgi@sutesisatcisies.com","foundingDate":"2008-02","logo":"%s/assets/logo.png","image":"%s/assets/og.jpg","paymentAccepted":"Cash",
  "description":"Bursa'da anahtar teslim inşaat su tesisatı, gider açma, su kaçağı tespiti, boru onarımı, musluk ve vana tamiri, acil tesisat arızası, pis su tesisatı ve tesisat yenileme.",
  "areaServed":%s,
  "openingHoursSpecification":[
@@ -305,7 +305,7 @@ def page(path, title, desc, body, ld=(), root=False):
 <footer class="site-footer"><div class="wrap fgrid">
  <div><a class="brand" href="/">{LOGO}Su Tesisatçısı ES</a>
   <p>2008'den beri Bursa'da su tesisatı, gider açma, kaçak tespiti, tamir ve anahtar teslim inşaat tesisatı. Evlere ve iş yerlerine gelir hizmet.</p>
-  <p><a href="tel:{TEL_LINK}"><strong>☎ {TEL}</strong></a><br><a href="{WA}" rel="noopener">💬 WhatsApp ile yazın</a></p></div>
+  <p><a href="tel:{TEL_LINK}"><strong>☎ {TEL}</strong></a><br><a href="{WA}" rel="noopener">💬 WhatsApp ile yazın</a><br><a href="mailto:bilgi@sutesisatcisies.com">✉ bilgi@sutesisatcisies.com</a></p></div>
  <div><h3>Hizmetlerimiz</h3><div class="flist">{FOOT_SVC}</div></div>
  <div><h3>Hizmet Bölgeleri</h3><div class="flist two">{FOOT_DST}</div></div>
  <div><h3>Bilgi</h3><div class="flist"><a href="/rehber/">Su Tesisatı Rehberi</a><a href="/#yorumlar">Müşteri Yorumları</a><a href="/yorum-yap/">Yorum Yaz</a><a href="/bursa-su-tesisatcisi/">Bursa Hizmet Bölgeleri</a><a href="/gizlilik-kvkk/">Gizlilik ve KVKK</a></div>
