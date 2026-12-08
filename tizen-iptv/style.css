@@ -1,0 +1,17 @@
+html,body{margin:0;width:1920px;height:1080px;background:#0b1620;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+.screen{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#0b1620}
+#login{padding:120px 600px;box-sizing:border-box}
+h1{font-size:64px;color:#2dd4bf;margin:0 0 40px}
+label{display:block;font-size:28px;margin:22px 0 8px;color:#9fb3c8}
+input{width:100%;font-size:36px;padding:14px;background:#16293a;color:#fff;border:3px solid #16293a;box-sizing:border-box}
+input:focus,.btn:focus{border-color:#2dd4bf;outline:none}
+.btn{margin-top:34px;font-size:38px;padding:16px 60px;background:#16293a;color:#fff;border:3px solid #16293a}
+.btn.sel{border-color:#2dd4bf}
+#msg{font-size:28px;margin-top:24px;color:#fca5a5}
+#cats{position:absolute;left:0;top:0;width:560px;height:1080px;overflow:hidden;background:#0f2030}
+#chs{position:absolute;left:560px;top:0;width:1360px;height:1080px;overflow:hidden}
+.it{height:84px;line-height:84px;font-size:34px;padding:0 30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:8px solid transparent}
+.it.sel{background:#16384f;border-left-color:#2dd4bf}
+.it.act{color:#2dd4bf}
+#status{position:absolute;right:30px;bottom:20px;font-size:26px;color:#9fb3c8}
+#osd{position:absolute;left:60px;bottom:60px;background:rgba(0,0,0,.75);padding:20px 40px;font-size:40px;border-radius:8px}

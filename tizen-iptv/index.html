@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Turkuaz IPTV</title>
+<link rel="stylesheet" href="style.css">
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+</head><body>
+<object id="av" type="application/avplayer" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"></object>
+<div id="login" class="screen">
+  <h1>Turkuaz IPTV</h1>
+  <label>Sunucu (http://adres:port)</label><input id="srv" type="text">
+  <label>Kullanıcı adı</label><input id="usr" type="text">
+  <label>Şifre</label><input id="pwd" type="text">
+  <button id="go" class="btn">Giriş</button>
+  <div id="msg"></div>
+</div>
+<div id="main" class="screen" style="display:none">
+  <div id="cats"></div><div id="chs"></div>
+  <div id="status"></div>
+</div>
+<div id="osd" style="display:none"></div>
+<script src="app.js"></script>
+</body></html>
