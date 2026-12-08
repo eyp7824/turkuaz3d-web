@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(chmod +x ts.bin)",
+      "Bash(./ts.bin --accept-license /home/tizen/tizen-studio)",
+      "Bash(su tizen -c *tizen-studio*)",
+      "Bash(/home/tizen/tizen-studio/tools/ide/bin/tizen *)",
+      "Bash(/home/tizen/tizen-studio/package-manager/package-manager-cli.bin *)"
+    ]
+  }
+}
