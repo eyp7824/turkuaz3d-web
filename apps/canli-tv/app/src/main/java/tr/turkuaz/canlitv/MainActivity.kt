@@ -32,6 +32,12 @@ class MainActivity : AppCompatActivity() {
     private val MUTED = 0xFF8A94A6.toInt()
     private val palette = intArrayOf(0xFFE63946.toInt(), 0xFF3A86FF.toInt(), 0xFF8338EC.toInt(), 0xFF06A77D.toInt(), 0xFFF77F00.toInt(), 0xFFEF476F.toInt(), 0xFF118AB2.toInt())
 
+    private val groupTr = mapOf("News" to "Haber", "Sports" to "Spor", "Entertainment" to "Eğlence", "General" to "Genel",
+        "Music" to "Müzik", "Movies" to "Film", "Kids" to "Çocuk", "Documentary" to "Belgesel", "Religious" to "Dini",
+        "Culture" to "Kültür", "Education" to "Eğitim", "Lifestyle" to "Yaşam", "Series" to "Dizi", "Business" to "Ekonomi",
+        "Weather" to "Hava", "Animation" to "Animasyon", "Comedy" to "Komedi", "Cooking" to "Mutfak", "Shop" to "Alışveriş",
+        "Travel" to "Seyahat", "Outdoor" to "Doğa", "Science" to "Bilim", "Family" to "Aile", "Undefined" to "Canlı yayın", "Public" to "Kamu", "Legislative" to "Meclis", "Classic" to "Klasik", "Relax" to "Dinlence")
+    private fun tr(g: String) = groupTr[g.trim()] ?: g.trim()
     private fun dp(i: Int) = (i * resources.displayMetrics.density).toInt()
     private fun round(color: Int, r: Int) = GradientDrawable().apply { cornerRadius = dp(r).toFloat(); setColor(color) }
 
@@ -135,7 +141,7 @@ class MainActivity : AppCompatActivity() {
                 elevation = dp(2).toFloat()
             }
             val top = FrameLayout(this@MainActivity).apply { background = round(0xFF222B3A.toInt(), 16) }
-            val logo = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(18), dp(14), dp(18), dp(14)) }
+            val logo = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(22), dp(30), dp(22), dp(12)) }
             val letter = TextView(this@MainActivity).apply { gravity = Gravity.CENTER; setTextColor(Color.WHITE); textSize = 30f; typeface = Typeface.DEFAULT_BOLD }
             val live = TextView(this@MainActivity).apply {
                 text = "● CANLI"; setTextColor(Color.WHITE); textSize = 10f; typeface = Typeface.DEFAULT_BOLD
@@ -146,7 +152,7 @@ class MainActivity : AppCompatActivity() {
             top.addView(logo, FrameLayout.LayoutParams(-1, -1))
             top.addView(live, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(dp(8), dp(8), 0, 0) })
             top.addView(star, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END))
-            card.addView(top, LinearLayout.LayoutParams(-1, dp(86)))
+            card.addView(top, LinearLayout.LayoutParams(-1, dp(98)))
             val name = TextView(this@MainActivity).apply { setTextColor(Color.WHITE); textSize = 14f; maxLines = 1; typeface = Typeface.DEFAULT_BOLD; ellipsize = android.text.TextUtils.TruncateAt.END }
             val grp = TextView(this@MainActivity).apply { setTextColor(MUTED); textSize = 11f; maxLines = 1 }
             val info = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(10)) }
@@ -160,7 +166,7 @@ class MainActivity : AppCompatActivity() {
         override fun onBindViewHolder(h: VH, i: Int) {
             val c = shown[i]
             h.name.text = c.name.replace(Regex("""\s*\(\d+p\)|\s*\[.*?]"""), "")
-            h.grp.text = c.group.ifEmpty { "Canlı yayın" }
+            h.grp.text = c.group.split(";").joinToString(" · ") { tr(it) }.ifEmpty { "Canlı yayın" }
             h.letter.text = c.name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "TV"
             h.letter.setTextColor(palette[Math.abs(c.name.hashCode()) % palette.size])
             Logos.load(c.logo, h.logo)
