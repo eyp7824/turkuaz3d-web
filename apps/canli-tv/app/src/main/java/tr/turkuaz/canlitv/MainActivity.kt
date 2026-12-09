@@ -25,6 +25,10 @@ class MainActivity : AppCompatActivity() {
     private var tab = "Türkiye"
     private var query = ""
     private var favOnly = false
+    private var showDead = false
+    private var raw: List<Channel> = emptyList()
+    private var checking = ""
+    private var checkJob = 0
     private val favs by lazy { getSharedPreferences("fav", MODE_PRIVATE) }
 
     private val ACCENT = 0xFFFF3B4E.toInt()
@@ -74,7 +78,7 @@ class MainActivity : AppCompatActivity() {
 
         tabRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(14), dp(10), dp(6), dp(4)) }
         root.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(tabRow) })
-        status = TextView(this).apply { setTextColor(MUTED); textSize = 12f; setPadding(dp(18), dp(4), dp(18), dp(6)) }
+        status = TextView(this).apply { setTextColor(MUTED); textSize = 12f; setPadding(dp(18), dp(4), dp(18), dp(6)); setOnClickListener { showDead = !showDead; filter() } }
         root.addView(status)
 
         adapter = Adapter()
@@ -108,20 +112,41 @@ class MainActivity : AppCompatActivity() {
     private fun load() {
         status.text = "Kanallar yükleniyor…"
         val t = tab
+        val job = ++checkJob
         thread {
-            val list = Repo.load(this, t)
-            runOnUiThread { if (t == tab) { all = list; filter() } }
+            val cached = Repo.cached(this, t)
+            if (cached.isNotEmpty()) runOnUiThread { if (t == tab) { raw = cached; filter() } }
+            val fresh = Repo.refresh(this, t)
+            val list = if (fresh.isNotEmpty()) fresh else cached
+            runOnUiThread { if (t == tab) { raw = list; filter() } }
+            if (list.isNotEmpty() && list.size <= 1300) Health.run(this, list) { d, n, good ->
+                if (job == checkJob && (d % 6 == 0 || d == n)) runOnUiThread {
+                    checking = if (d < n) "kontrol $d/$n" else ""
+                    if (d == n) filter() else status.text = "Kanallar kontrol ediliyor $d/$n · $good çalışıyor"
+                }
+            }
+            runOnUiThread { if (job == checkJob) { checking = ""; filter() } }
         }
     }
 
     private fun filter() {
         val q = query.trim().lowercase()
-        val base = if (favOnly) all.filter { favs.contains(it.url) } else all
+        val st = raw.associateWith { Health.status(this, it) }
+        val dead = raw.count { st[it] == false }
+        var base = raw.filter { showDead == (st[it] == false) || (!showDead && st[it] != false) }
+        if (showDead) base = raw.filter { st[it] == false }
+        if (favOnly) base = base.filter { favs.contains(it.url) }
+        // çalıştığı doğrulananlar önde
+        base = base.sortedWith(compareBy<Channel>({ if (st[it] == true) 0 else 1 }, { it.name.lowercase() }))
+        all = raw
         shown = if (q.isEmpty()) base else base.filter { it.name.lowercase().contains(q) || it.group.lowercase().contains(q) }
+        val ok = st.values.count { it == true }
         status.text = when {
-            all.isEmpty() && !favOnly -> "Liste yüklenemedi. İnternet bağlantınızı kontrol edin."
+            raw.isEmpty() -> "Liste yüklenemedi. İnternet bağlantınızı kontrol edin."
             favOnly && shown.isEmpty() -> "Henüz favori yok — kartlardaki ☆ simgesine dokunun."
-            else -> "${shown.size} kanal"
+            showDead -> "${shown.size} çalışmayan kanal gösteriliyor · gizlemek için dokunun"
+            else -> "${shown.size} kanal · $ok doğrulandı" + (if (checking.isNotEmpty()) " · $checking" else "") +
+                (if (dead > 0) " · $dead çalışmayan gizli (göster)" else "")
         }
         adapter.notifyDataSetChanged()
     }

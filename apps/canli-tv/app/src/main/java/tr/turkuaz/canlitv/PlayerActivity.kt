@@ -17,12 +17,20 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import androidx.media3.ui.PlayerView
 
 class PlayerActivity : AppCompatActivity() {
     companion object { var playlist: List<Channel> = emptyList() }
+
+    private class Try(val src: Src, val ua: String?, val hls: Boolean)
 
     private var player: ExoPlayer? = null
     private lateinit var view: PlayerView
@@ -30,12 +38,10 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var msg: TextView
     private lateinit var spin: ProgressBar
     private var pos = 0
+    private var tries: List<Try> = emptyList()
     private var attempt = 0
-    private val agents = listOf(
-        "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36",
-        "VLC/3.0.20 LibVLC/3.0.20",
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
-    )
+    private var lastError = ""
+    private val VLC = "VLC/3.0.20 LibVLC/3.0.20"
 
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
@@ -54,10 +60,9 @@ class PlayerActivity : AppCompatActivity() {
         root.addView(view, FrameLayout.LayoutParams(-1, -1))
         root.addView(info, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
         root.addView(spin, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
-        root.addView(msg, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        root.addView(msg, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = 220 })
         setContentView(root)
         pos = intent.getIntExtra("pos", 0)
-        // önceki / sonraki düğmeleri kanal değiştirsin
         view.findViewById<View>(androidx.media3.ui.R.id.exo_next)?.setOnClickListener { go(pos + 1) }
         view.findViewById<View>(androidx.media3.ui.R.id.exo_prev)?.setOnClickListener { go(pos - 1) }
         view.setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v -> info.visibility = v })
@@ -69,21 +74,43 @@ class PlayerActivity : AppCompatActivity() {
     private fun go(i: Int) {
         if (playlist.isEmpty()) return
         pos = (i + playlist.size) % playlist.size
-        attempt = 0
+        start()
+    }
+
+    /** Sağlık kontrolünde çalışan adres önce; sonra yedekler; ilk adres için ayrıca VLC kimliği. */
+    private fun start() {
+        val ch = playlist.getOrNull(pos) ?: return
+        info.text = "🔴 ${ch.name}   ·   ${pos + 1}/${playlist.size}"
+        val best = Health.best(this, ch)
+        val order = listOf(best) + ch.all.filter { it.url != best.url }
+        val t = ArrayList<Try>()
+        for (s in order) { t += Try(s, s.userAgent ?: Http.UA, true) }
+        t += Try(order[0], VLC, false)
+        t += Try(order[0], Http.UA, false)
+        tries = t.take(7); attempt = 0; lastError = ""
         play()
     }
 
     private fun play() {
-        val ch = playlist.getOrNull(pos) ?: return
-        info.text = "🔴 ${ch.name}   ·   ${pos + 1}/${playlist.size}"
+        val tr = tries.getOrNull(attempt) ?: return
         msg.text = ""; spin.visibility = View.VISIBLE
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(15000).setReadTimeoutMs(15000)
-            .setUserAgent(if (attempt == 0) (ch.userAgent ?: agents[0]) else agents[attempt % agents.size])
-        ch.referrer?.let { http.setDefaultRequestProperties(mapOf("Referer" to it)) }
+            .setConnectTimeoutMs(8000).setReadTimeoutMs(10000)
+            .setUserAgent(tr.ua ?: Http.UA)
+        tr.src.referrer?.let { http.setDefaultRequestProperties(mapOf("Referer" to it)) }
         player?.release()
-        val p = ExoPlayer.Builder(this).setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
+        // Hızlı başlangıç + yüksek kalite: büyük başlangıç bant genişliği tahmini, küçük başlama tamponu
+        val meter = DefaultBandwidthMeter.Builder(this).setInitialBitrateEstimate(12_000_000L).build()
+        val load = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(20_000, 60_000, 1_200, 2_500)
+            .setPrioritizeTimeOverSizeThresholds(true).build()
+        val sel = DefaultTrackSelector(this).also {
+            it.parameters = it.buildUponParameters().setAllowVideoMixedMimeTypeAdaptiveness(true).setForceHighestSupportedBitrate(false).build()
+        }
+        val p = ExoPlayer.Builder(this, DefaultRenderersFactory(this).setEnableDecoderFallback(true))
+            .setBandwidthMeter(meter).setLoadControl(load).setTrackSelector(sel)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(st: Int) {
                 spin.visibility = if (st == Player.STATE_BUFFERING) View.VISIBLE else View.GONE
@@ -92,22 +119,27 @@ class PlayerActivity : AppCompatActivity() {
                 if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
                     p.seekToDefaultPosition(); p.prepare(); return
                 }
-                if (attempt < 2) { attempt++; view.post { play() }; return }
-                spin.visibility = View.GONE
                 var c: Throwable? = e; var detay = e.errorCodeName
                 while (c != null) {
                     if (c is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) { detay += " · HTTP ${c.responseCode}"; break }
                     c = c.cause
                 }
-                msg.text = "Bu kanal şu an açılamadı.\n($detay)\nÖnceki/sonraki düğmesiyle başka kanala geçebilirsiniz."
+                lastError = detay
+                if (attempt + 1 < tries.size) { attempt++; view.post { play() }; return }
+                spin.visibility = View.GONE
+                msg.text = "Bu kanal açılamadı.\n($detay)\nÖnceki/sonraki düğmesiyle başka kanala geçebilirsiniz."
             }
         })
         view.player = p
-        p.setMediaItem(MediaItem.fromUri(ch.url))
+        val item = MediaItem.fromUri(tr.src.url)
+        if (tr.hls) {
+            val ms: MediaSource = HlsMediaSource.Factory(http).setAllowChunklessPreparation(true).createMediaSource(item)
+            p.setMediaSource(ms)
+        } else p.setMediaItem(item)
         p.prepare(); p.playWhenReady = true
         player = p
     }
 
-    override fun onStart() { super.onStart(); play() }
+    override fun onStart() { super.onStart(); start() }
     override fun onStop() { super.onStop(); player?.release(); player = null; view.player = null }
 }
