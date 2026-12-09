@@ -35,6 +35,8 @@ object M3u {
                 l.startsWith("#EXTVLCOPT:http-user-agent=") -> ua = l.substringAfter("=")
                 l.startsWith("#") -> {}
                 have && l.startsWith("http") -> {
+                    // web sayfası/YouTube linkleri uygulama dışına atmasın diye alınmaz
+                    if (!Regex("youtube\\.com|youtu\\.be|\\.html?(\\?|$)", RegexOption.IGNORE_CASE).containsMatchIn(l))
                     out.add(Channel(name, l, logo, group, ref, ua, source)); have = false
                 }
             }
