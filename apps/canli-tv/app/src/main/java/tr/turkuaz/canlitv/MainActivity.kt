@@ -26,6 +26,7 @@ class MainActivity : AppCompatActivity() {
     private var query = ""
     private var favOnly = false
     private var showDead = false
+    private lateinit var dbgView: TextView
     private var raw: List<Channel> = emptyList()
     private var checking = ""
     private var checkJob = 0
@@ -88,9 +89,13 @@ class MainActivity : AppCompatActivity() {
             setPadding(dp(10), dp(2), dp(10), dp(12)); clipToPadding = false
         }
         root.addView(rv, LinearLayout.LayoutParams(-1, 0, 1f))
+        dbgView = TextView(this).apply { setTextColor(0xFF9CFF9C.toInt()); textSize = 9f; setPadding(dp(10), dp(4), dp(10), dp(4)); setBackgroundColor(0xFF0A0D12.toInt()) }
+        root.addView(dbgView)
         setContentView(root)
         buildTabs(); load()
     }
+
+    override fun onResume() { super.onResume(); dbgView.text = getSharedPreferences("dbg", MODE_PRIVATE).getString("log", "") }
 
     private fun buildTabs() {
         tabRow.removeAllViews()

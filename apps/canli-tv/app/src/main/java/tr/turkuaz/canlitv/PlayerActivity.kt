@@ -49,7 +49,7 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var spin: ProgressBar
     private lateinit var dbg: TextView
     private val dbgLines = ArrayDeque<String>()
-    private fun log(m: String) { runOnUiThread { dbgLines.addLast(m); while (dbgLines.size > 9) dbgLines.removeFirst(); dbg.text = dbgLines.joinToString("\n") } }
+    private fun log(m: String) { runOnUiThread { dbgLines.addLast(m); while (dbgLines.size > 14) dbgLines.removeFirst(); dbg.text = dbgLines.takeLast(9).joinToString("\n"); getSharedPreferences("dbg", MODE_PRIVATE).edit().putString("log", (playlist.getOrNull(pos)?.name ?: "") + "\n" + dbgLines.joinToString("\n")).apply() } }
     private var pos = 0
     private var tries: List<Try> = emptyList()
     private var attempt = 0
@@ -188,6 +188,14 @@ class PlayerActivity : AppCompatActivity() {
         } else p.setMediaItem(item)
         p.prepare(); p.playWhenReady = true
         player = p
+        val tick = object : Runnable { override fun run() {
+            if (myToken != token) return
+            val dc = p.videoDecoderCounters
+            dc?.ensureUpdated()
+            log("t pos=${p.currentPosition / 1000}s buf=${(p.bufferedPosition - p.currentPosition) / 1000}s giris=${dc?.queuedInputBufferCount} cikis=${dc?.renderedOutputBufferCount} dusen=${dc?.droppedBufferCount} atlanan=${dc?.skippedOutputBufferCount} ses=${p.audioFormat?.sampleMimeType}")
+            handler.postDelayed(this, 3000)
+        } }
+        handler.postDelayed(tick, 3000)
         handler.postDelayed({
             if (myToken == token && !gotFrame && attempt + 1 < tries.size) { log("9 sn kare yok → sıradaki yöntem"); attempt++; play() }
         }, 9000)
