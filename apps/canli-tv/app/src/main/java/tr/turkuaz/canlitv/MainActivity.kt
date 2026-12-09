@@ -60,6 +60,7 @@ class MainActivity : AppCompatActivity() {
         val dot = View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(ACCENT) } }
         titleRow.addView(dot, LinearLayout.LayoutParams(dp(12), dp(12)).apply { rightMargin = dp(10) })
         titleRow.addView(TextView(this).apply {
+            setOnLongClickListener { dbgView.visibility = if (dbgView.visibility == View.GONE) View.VISIBLE else View.GONE; true }
             text = "Canlı TV"; textSize = 26f; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
         })
         header.addView(titleRow)
@@ -90,6 +91,7 @@ class MainActivity : AppCompatActivity() {
         }
         root.addView(rv, LinearLayout.LayoutParams(-1, 0, 1f))
         dbgView = TextView(this).apply { setTextColor(0xFF9CFF9C.toInt()); textSize = 9f; setPadding(dp(10), dp(4), dp(10), dp(4)); setBackgroundColor(0xFF0A0D12.toInt()) }
+        dbgView.visibility = View.GONE; dbgView.maxLines = 12
         root.addView(dbgView)
         setContentView(root)
         buildTabs(); load()

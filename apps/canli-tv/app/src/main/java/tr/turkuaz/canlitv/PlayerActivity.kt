@@ -74,6 +74,8 @@ class PlayerActivity : AppCompatActivity() {
         root.addView(info, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
         dbg = TextView(this).apply { setTextColor(0xFF9CFF9C.toInt()); textSize = 10f; setPadding(24, 8, 24, 8); setBackgroundColor(0x88000000.toInt()) }
         root.addView(spin, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        dbg.visibility = View.GONE
+        info.setOnLongClickListener { dbg.visibility = if (dbg.visibility == View.GONE) View.VISIBLE else View.GONE; true }
         root.addView(dbg, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM or Gravity.START).apply { bottomMargin = 40 })
         root.addView(msg, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = 220 })
         setContentView(root)
