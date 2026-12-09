@@ -11,7 +11,7 @@ object Health {
     private const val OK_TTL = 3 * 3600_000L
     private const val DEAD_TTL = 30 * 60_000L
 
-    private fun prefs(c: Context) = c.getSharedPreferences("health", Context.MODE_PRIVATE)
+    private fun prefs(c: Context) = c.getSharedPreferences("health2", Context.MODE_PRIVATE)
 
     /** Kanal için bilinen sonuç: null=bilinmiyor, true=çalışıyor, false=çalışmıyor */
     fun status(c: Context, ch: Channel): Boolean? {
@@ -25,12 +25,15 @@ object Health {
         }
     }
 
-    /** Çalıştığı doğrulanan ilk adres (yoksa asıl adres) */
+    /** Çalıştığı doğrulanan adres (yoksa asıl adres) */
     fun best(c: Context, ch: Channel): Src {
         val v = prefs(c).getString(ch.url, null)?.split("|")
         val w = v?.getOrNull(2)
         return ch.all.firstOrNull { it.url == w } ?: ch.primary
     }
+
+    /** Doğrulanan oynatma yöntemi (bilinmiyorsa 1) */
+    fun mode(c: Context, ch: Channel): Int = prefs(c).getString(ch.url, null)?.split("|")?.getOrNull(3)?.toIntOrNull() ?: 1
 
     fun probe(s: Src): Boolean = try {
         var (base, b) = Http.get(s.url, s.userAgent, s.referrer, 120_000)
@@ -49,22 +52,38 @@ object Health {
         }
     } catch (e: Exception) { false }
 
-    /** Tüm kanalları paralel dener. [progress] (yapılan, çalışan) ile sık sık çağrılır. */
-    fun run(c: Context, list: List<Channel>, progress: (Int, Int, Int) -> Unit) {
-        val todo = list.filter { status(c, it) == null }
-        val done = AtomicInteger(); val good = AtomicInteger(list.size - todo.size - 0)
-        good.set(list.count { status(c, it) == true })
-        val pool = Executors.newFixedThreadPool(24)
+    /** 1. aşama: hızlı ağ kontrolü (24 paralel). 2. aşama: yalnızca geçenler için gerçek ekransız oynatma (3 paralel).
+     *  [progress] (aşama, yapılan, toplam, çalışan) */
+    fun run(c: Context, list: List<Channel>, progress: (Int, Int, Int, Int) -> Unit) {
         val p = prefs(c)
+        val todo = list.filter { status(c, it) == null }
+        if (todo.isEmpty()) return
+        // 1. aşama
+        val netOk = java.util.Collections.synchronizedList(ArrayList<Pair<Channel, Src>>())
+        val d1 = AtomicInteger()
+        val pool = Executors.newFixedThreadPool(24)
         for (ch in todo) pool.execute {
-            var okSrc: Src? = null
-            for (s in ch.all) { if (probe(s)) { okSrc = s; break } }
-            val now = System.currentTimeMillis()
-            synchronized(p) { p.edit().putString(ch.url, if (okSrc != null) "$now|ok|${okSrc.url}" else "$now|dead").apply() }
-            if (okSrc != null) good.incrementAndGet()
-            progress(done.incrementAndGet(), todo.size, good.get())
+            val s = ch.all.firstOrNull { probe(it) }
+            if (s != null) netOk.add(ch to s)
+            else synchronized(p) { p.edit().putString(ch.url, "${System.currentTimeMillis()}|dead").apply() }
+            progress(1, d1.incrementAndGet(), todo.size, netOk.size)
         }
-        pool.shutdown()
-        pool.awaitTermination(10, TimeUnit.MINUTES)
+        pool.shutdown(); pool.awaitTermination(10, TimeUnit.MINUTES)
+        // 2. aşama: gerçek oynatma
+        val d2 = AtomicInteger(); val good = AtomicInteger(list.count { status(c, it) == true })
+        val pool2 = Executors.newFixedThreadPool(3)
+        for ((ch, first) in netOk.toList()) pool2.execute {
+            var win: Pair<Src, Int>? = null
+            val order = listOf(first) + ch.all.filter { it.url != first.url }
+            loop@ for ((i, s) in order.withIndex()) {
+                val modes = if (i == 0) intArrayOf(1, 2, 0, 3) else intArrayOf(1, 2)
+                for (m in modes) { if (Probe.play(c, s, m)) { win = s to m; break@loop } }
+            }
+            val now = System.currentTimeMillis()
+            synchronized(p) { p.edit().putString(ch.url, if (win != null) "$now|ok|${win.first.url}|${win.second}" else "$now|dead").apply() }
+            if (win != null) good.incrementAndGet()
+            progress(2, d2.incrementAndGet(), netOk.size, good.get())
+        }
+        pool2.shutdown(); pool2.awaitTermination(40, TimeUnit.MINUTES)
     }
 }

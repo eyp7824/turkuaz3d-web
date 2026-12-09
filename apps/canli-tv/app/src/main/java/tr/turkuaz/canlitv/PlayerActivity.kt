@@ -115,7 +115,8 @@ class PlayerActivity : AppCompatActivity() {
         val order = listOf(best) + ch.all.filter { it.url != best.url }
         val t = ArrayList<Try>()
         // aynı adres için 4 farklı oynatma yöntemi (kare gelmezse otomatik geçilir), sonra yedek adresler
-        for (m in 0..3) t += Try(order[0], order[0].userAgent ?: Http.UA, m)
+        val vm = Health.mode(this, ch)
+        for (m in listOf(vm) + (0..3).filter { it != vm }) t += Try(order[0], order[0].userAgent ?: Http.UA, m)
         for (sx in order.drop(1)) t += Try(sx, sx.userAgent ?: Http.UA, 1)
         t += Try(order[0], VLC, 1)
         tries = t.take(9); attempt = 0; lastError = ""
@@ -127,30 +128,10 @@ class PlayerActivity : AppCompatActivity() {
         msg.text = ""; spin.visibility = View.VISIBLE
         gotFrame = false
         val myToken = ++token
-        log("yöntem=${tr.mode} (${listOf("HLS hızlı","HLS normal","Texture","Yazılım çözücü")[tr.mode]})")
+        log("yöntem=${tr.mode} (${PlayerFactory.modeNames[tr.mode]})")
         ensureView(tr.mode >= 2)
-        val http = DefaultHttpDataSource.Factory()
-            .setAllowCrossProtocolRedirects(true)
-            .setConnectTimeoutMs(8000).setReadTimeoutMs(10000)
-            .setUserAgent(tr.ua ?: Http.UA)
-        tr.src.referrer?.let { http.setDefaultRequestProperties(mapOf("Referer" to it)) }
         player?.release()
-        // Hızlı başlangıç + yüksek kalite: büyük başlangıç bant genişliği tahmini, küçük başlama tamponu
-        val meter = DefaultBandwidthMeter.Builder(this).setInitialBitrateEstimate(12_000_000L).build()
-        val load = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(20_000, 60_000, 1_200, 2_500)
-            .setPrioritizeTimeOverSizeThresholds(true).build()
-        val sel = DefaultTrackSelector(this).also {
-            it.parameters = it.buildUponParameters().setAllowVideoMixedMimeTypeAdaptiveness(true).setForceHighestSupportedBitrate(false).build()
-        }
-        val rf = DefaultRenderersFactory(this).setEnableDecoderFallback(true)
-        if (tr.mode == 3) rf.setMediaCodecSelector { mime, secure, tunneling ->
-            androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling)
-                .sortedBy { if (it.name.startsWith("c2.android") || it.name.startsWith("OMX.google")) 0 else 1 }
-        }
-        val p = ExoPlayer.Builder(this, rf)
-            .setBandwidthMeter(meter).setLoadControl(load).setTrackSelector(sel)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
+        val p = PlayerFactory.create(this, tr.src, tr.ua, tr.mode)
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(st: Int) {
                 spin.visibility = if (st == Player.STATE_BUFFERING) View.VISIBLE else View.GONE
@@ -181,11 +162,6 @@ class PlayerActivity : AppCompatActivity() {
             override fun onDroppedVideoFrames(t: AnalyticsListener.EventTime, n: Int, ms: Long) { log("atılan kare $n") }
         })
         view.player = p
-        val item = MediaItem.fromUri(tr.src.url)
-        if (tr.mode == 0) {
-            val ms: MediaSource = HlsMediaSource.Factory(http).setAllowChunklessPreparation(true).createMediaSource(item)
-            p.setMediaSource(ms)
-        } else p.setMediaItem(item)
         p.prepare(); p.playWhenReady = true
         player = p
         val tick = object : Runnable { override fun run() {

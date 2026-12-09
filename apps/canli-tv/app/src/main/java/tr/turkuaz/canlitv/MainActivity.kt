@@ -124,10 +124,10 @@ class MainActivity : AppCompatActivity() {
             val fresh = Repo.refresh(this, t)
             val list = if (fresh.isNotEmpty()) fresh else cached
             runOnUiThread { if (t == tab) { raw = list; filter() } }
-            if (list.isNotEmpty() && list.size <= 1300) Health.run(this, list) { d, n, good ->
-                if (job == checkJob && (d % 6 == 0 || d == n)) runOnUiThread {
-                    checking = if (d < n) "kontrol $d/$n" else ""
-                    if (d == n) filter() else status.text = "Kanallar kontrol ediliyor $d/$n · $good çalışıyor"
+            if (list.isNotEmpty() && list.size <= 1300) Health.run(this, list) { ph, d, n, good ->
+                if (job == checkJob && (d % 4 == 0 || d == n)) runOnUiThread {
+                    checking = (if (ph == 1) "ağ kontrolü" else "oynatma testi") + " $d/$n"
+                    if (d == n) filter() else status.text = "Kanallar deneniyor: $checking · $good açılıyor"
                 }
             }
             runOnUiThread { if (job == checkJob) { checking = ""; filter() } }
