@@ -29,6 +29,8 @@ object M3u {
                     val a = attr.findAll(l).associate { it.groupValues[1] to it.groupValues[2] }
                     logo = a["tvg-logo"] ?: ""
                     group = a["group-title"] ?: ""
+                    a["http-referrer"]?.let { ref = it }
+                    a["http-user-agent"]?.let { ua = it }
                     name = l.substringAfterLast(',').trim().ifEmpty { a["tvg-name"] ?: "?" }
                 }
                 l.startsWith("#EXTVLCOPT:http-referrer=") -> ref = l.substringAfter("=")

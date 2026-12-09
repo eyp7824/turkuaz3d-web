@@ -30,6 +30,12 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var msg: TextView
     private lateinit var spin: ProgressBar
     private var pos = 0
+    private var attempt = 0
+    private val agents = listOf(
+        "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36",
+        "VLC/3.0.20 LibVLC/3.0.20",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
+    )
 
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
@@ -63,6 +69,7 @@ class PlayerActivity : AppCompatActivity() {
     private fun go(i: Int) {
         if (playlist.isEmpty()) return
         pos = (i + playlist.size) % playlist.size
+        attempt = 0
         play()
     }
 
@@ -73,7 +80,7 @@ class PlayerActivity : AppCompatActivity() {
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(15000).setReadTimeoutMs(15000)
-            .setUserAgent(ch.userAgent ?: "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+            .setUserAgent(if (attempt == 0) (ch.userAgent ?: agents[0]) else agents[attempt % agents.size])
         ch.referrer?.let { http.setDefaultRequestProperties(mapOf("Referer" to it)) }
         player?.release()
         val p = ExoPlayer.Builder(this).setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
@@ -82,8 +89,17 @@ class PlayerActivity : AppCompatActivity() {
                 spin.visibility = if (st == Player.STATE_BUFFERING) View.VISIBLE else View.GONE
             }
             override fun onPlayerError(e: PlaybackException) {
+                if (e.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW) {
+                    p.seekToDefaultPosition(); p.prepare(); return
+                }
+                if (attempt < 2) { attempt++; view.post { play() }; return }
                 spin.visibility = View.GONE
-                msg.text = "Bu kanal şu an yayında değil.\nSağ/sol düğmelerle başka kanala geçebilirsiniz."
+                var c: Throwable? = e; var detay = e.errorCodeName
+                while (c != null) {
+                    if (c is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) { detay += " · HTTP ${c.responseCode}"; break }
+                    c = c.cause
+                }
+                msg.text = "Bu kanal şu an açılamadı.\n($detay)\nÖnceki/sonraki düğmesiyle başka kanala geçebilirsiniz."
             }
         })
         view.player = p
