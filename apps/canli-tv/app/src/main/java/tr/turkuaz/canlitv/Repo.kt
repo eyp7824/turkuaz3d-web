@@ -23,6 +23,9 @@ object Repo {
         )
     )
 
+    /** Yayını yalnızca resmî sayfasındaki oynatıcıyla açılan kanallar (kanal kimliği -> sayfa). */
+    val webPages = mapOf("CNNTurk.tr" to "https://www.cnnturk.com/canli-yayin")
+
     private fun key(f: String) = "pl_" + f.replace('/', '_')
 
     private fun fileText(ctx: Context, f: String): String? {

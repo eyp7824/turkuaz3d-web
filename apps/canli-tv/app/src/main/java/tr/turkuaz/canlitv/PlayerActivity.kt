@@ -113,6 +113,11 @@ class PlayerActivity : AppCompatActivity() {
     /** Sağlık kontrolünde çalışan adres önce; sonra yedekler; ilk adres için ayrıca VLC kimliği. */
     private fun start() {
         val ch = playlist.getOrNull(pos) ?: return
+        Repo.webPages[ch.tvgId.substringBefore("@")]?.let { page ->
+            // Bu kanalın sunucusu yalnızca kendi sitesinin oynatıcısını kabul ediyor
+            startActivity(android.content.Intent(this, WebPlayerActivity::class.java).putExtra("page", page).putExtra("name", ch.name))
+            finish(); return
+        }
         info.text = "🔴 ${ch.name}   ·   ${pos + 1}/${playlist.size}"
         val best = Health.best(this, ch)
         val order = listOf(best) + ch.all.filter { it.url != best.url }
