@@ -20,6 +20,11 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.DecoderReuseEvaluation
+import androidx.media3.common.Format
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
@@ -37,6 +42,9 @@ class PlayerActivity : AppCompatActivity() {
     private lateinit var info: TextView
     private lateinit var msg: TextView
     private lateinit var spin: ProgressBar
+    private lateinit var dbg: TextView
+    private val dbgLines = ArrayDeque<String>()
+    private fun log(m: String) { runOnUiThread { dbgLines.addLast(m); while (dbgLines.size > 9) dbgLines.removeFirst(); dbg.text = dbgLines.joinToString("\n") } }
     private var pos = 0
     private var tries: List<Try> = emptyList()
     private var attempt = 0
@@ -59,7 +67,9 @@ class PlayerActivity : AppCompatActivity() {
         spin = ProgressBar(this).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(0xFFFF3B4E.toInt()) }
         root.addView(view, FrameLayout.LayoutParams(-1, -1))
         root.addView(info, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
+        dbg = TextView(this).apply { setTextColor(0xFF9CFF9C.toInt()); textSize = 10f; setPadding(24, 8, 24, 8); setBackgroundColor(0x88000000.toInt()) }
         root.addView(spin, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
+        root.addView(dbg, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM or Gravity.START).apply { bottomMargin = 40 })
         root.addView(msg, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { bottomMargin = 220 })
         setContentView(root)
         pos = intent.getIntExtra("pos", 0)
@@ -124,11 +134,21 @@ class PlayerActivity : AppCompatActivity() {
                     if (c is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) { detay += " · HTTP ${c.responseCode}"; break }
                     c = c.cause
                 }
-                lastError = detay
+                lastError = detay; log("HATA $detay · ${e.cause?.javaClass?.simpleName} ${e.cause?.message?.take(80)}")
                 if (attempt + 1 < tries.size) { attempt++; view.post { play() }; return }
                 spin.visibility = View.GONE
                 msg.text = "Bu kanal açılamadı.\n($detay)\nÖnceki/sonraki düğmesiyle başka kanala geçebilirsiniz."
             }
+        })
+        p.addAnalyticsListener(object : AnalyticsListener {
+            override fun onPlaybackStateChanged(t: AnalyticsListener.EventTime, state: Int) { log("durum=" + listOf("BOŞ","TAMPON","HAZIR","BİTTİ")[state] + " try=$attempt") }
+            override fun onVideoInputFormatChanged(t: AnalyticsListener.EventTime, f: Format, r: DecoderReuseEvaluation?) { log("video ${f.width}x${f.height} ${f.sampleMimeType} ${f.codecs}") }
+            override fun onAudioInputFormatChanged(t: AnalyticsListener.EventTime, f: Format, r: DecoderReuseEvaluation?) { log("ses ${f.sampleMimeType} ${f.sampleRate}Hz") }
+            override fun onVideoDecoderInitialized(t: AnalyticsListener.EventTime, n: String, ms: Long, d: Long) { log("çözücü $n") }
+            override fun onRenderedFirstFrame(t: AnalyticsListener.EventTime, o: Any, ms: Long) { log("İLK KARE ÇİZİLDİ") }
+            override fun onVideoCodecError(t: AnalyticsListener.EventTime, e: Exception) { log("çözücü HATA ${e.message}") }
+            override fun onLoadError(t: AnalyticsListener.EventTime, li: LoadEventInfo, d: MediaLoadData, e: java.io.IOException, w: Boolean) { log("yükleme HATA ${e.javaClass.simpleName} ${e.message?.take(60)}") }
+            override fun onDroppedVideoFrames(t: AnalyticsListener.EventTime, n: Int, ms: Long) { log("atılan kare $n") }
         })
         view.player = p
         val item = MediaItem.fromUri(tr.src.url)
