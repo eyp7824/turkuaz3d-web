@@ -17,6 +17,7 @@ object Repo {
     /** Elle eklenen ek adaylar (kanal kimliği -> adresler). Çalışmıyorsa sağlık kontrolü eler. */
     private val extra = mapOf(
         "CNNTurk.tr" to listOf(
+            Src("https://live.duhnet.tv//S2/HLS_LIVE/cnnturknp/playlist.m3u8", null, "https://www.cnnturk.com/"),
             Src("https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8", null, "https://www.cnnturk.com/"),
             Src("https://live.duhnet.tv/S2/HLS_LIVE/cnnturk/playlist.m3u8", null, "https://www.cnnturk.com/")
         )
@@ -82,7 +83,13 @@ object Repo {
         return all.distinctBy { it.url }.map { c ->
             val id = c.tvgId.substringBefore("@")
             val others = alts[id].orEmpty().filter { it.url != c.url }.distinctBy { it.url }
-            if (others.isEmpty()) c else c.copy(alts = others)
+            val ex = extra[id]
+            if (ex != null) {
+                // resmî adres ana adres olur; eski ana adres yedeğe düşer
+                val f = ex.first()
+                c.copy(url = f.url, referrer = f.referrer, userAgent = f.userAgent,
+                    alts = (ex.drop(1) + c.primary + others).distinctBy { it.url }.filter { it.url != f.url })
+            } else if (others.isEmpty()) c else c.copy(alts = others)
         }.sortedBy { it.name.lowercase() }
     }
 }
