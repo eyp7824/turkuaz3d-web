@@ -12,7 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.concurrent.thread
 
@@ -27,50 +27,70 @@ class MainActivity : AppCompatActivity() {
     private var favOnly = false
     private val favs by lazy { getSharedPreferences("fav", MODE_PRIVATE) }
 
+    private val ACCENT = 0xFFFF3B4E.toInt()
+    private val CARD = 0xFF171C26.toInt()
+    private val MUTED = 0xFF8A94A6.toInt()
+    private val palette = intArrayOf(0xFFE63946.toInt(), 0xFF3A86FF.toInt(), 0xFF8338EC.toInt(), 0xFF06A77D.toInt(), 0xFFF77F00.toInt(), 0xFFEF476F.toInt(), 0xFF118AB2.toInt())
+
     private fun dp(i: Int) = (i * resources.displayMetrics.density).toInt()
+    private fun round(color: Int, r: Int) = GradientDrawable().apply { cornerRadius = dp(r).toFloat(); setColor(color) }
 
     override fun onCreate(s: Bundle?) {
         super.onCreate(s)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(12), dp(12), 0) }
-        val title = TextView(this).apply {
-            text = "📺 Canlı TV"; textSize = 22f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD
+        window.statusBarColor = 0xFF1A0B14.toInt()
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        // degrade başlık
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(18), dp(18), dp(16))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF2B0F1C.toInt(), 0xFF0E1116.toInt()))
         }
+        val titleRow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val dot = View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(ACCENT) } }
+        titleRow.addView(dot, LinearLayout.LayoutParams(dp(12), dp(12)).apply { rightMargin = dp(10) })
+        titleRow.addView(TextView(this).apply {
+            text = "Canlı TV"; textSize = 26f; setTextColor(Color.WHITE); typeface = Typeface.create("sans-serif-black", Typeface.NORMAL)
+        })
+        header.addView(titleRow)
+        header.addView(TextView(this).apply { text = "Türk kanalları, haber ve daha fazlası — canlı"; setTextColor(MUTED); textSize = 13f; setPadding(0, dp(2), 0, dp(12)) })
         val search = EditText(this).apply {
-            hint = "Kanal ara…"; setHintTextColor(0xFF8892A0.toInt()); setTextColor(Color.WHITE)
-            background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(0xFF1B212B.toInt()) }
-            setPadding(dp(14), dp(10), dp(14), dp(10)); isSingleLine = true
+            hint = "🔍  Kanal ara…"; setHintTextColor(MUTED); setTextColor(Color.WHITE); textSize = 15f
+            background = round(0xFF1F2633.toInt(), 14)
+            setPadding(dp(16), dp(12), dp(16), dp(12)); isSingleLine = true
             addTextChangedListener(object : TextWatcher {
                 override fun afterTextChanged(e: Editable?) { query = e.toString(); filter() }
                 override fun beforeTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
                 override fun onTextChanged(a: CharSequence?, b: Int, c: Int, d: Int) {}
             })
         }
-        tabRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val hs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(tabRow) }
-        status = TextView(this).apply { setTextColor(0xFF8892A0.toInt()); textSize = 12f; setPadding(0, dp(6), 0, dp(6)) }
-        adapter = Adapter()
-        val rv = RecyclerView(this).apply { layoutManager = LinearLayoutManager(this@MainActivity); this.adapter = this@MainActivity.adapter }
-        root.addView(title)
-        root.addView(search, lp(top = 10))
-        root.addView(hs, lp(top = 8))
+        header.addView(search, LinearLayout.LayoutParams(-1, -2))
+        root.addView(header)
+
+        tabRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(14), dp(10), dp(6), dp(4)) }
+        root.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(tabRow) })
+        status = TextView(this).apply { setTextColor(MUTED); textSize = 12f; setPadding(dp(18), dp(4), dp(18), dp(6)) }
         root.addView(status)
+
+        adapter = Adapter()
+        val span = if (resources.displayMetrics.widthPixels / resources.displayMetrics.density > 600) 4 else 2
+        val rv = RecyclerView(this).apply {
+            layoutManager = GridLayoutManager(this@MainActivity, span); this.adapter = this@MainActivity.adapter
+            setPadding(dp(10), dp(2), dp(10), dp(12)); clipToPadding = false
+        }
         root.addView(rv, LinearLayout.LayoutParams(-1, 0, 1f))
         setContentView(root)
-        buildTabs()
-        load()
+        buildTabs(); load()
     }
-
-    private fun lp(top: Int) = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(top) }
 
     private fun buildTabs() {
         tabRow.removeAllViews()
-        val names = Repo.tabs.keys.toList() + "★ Favoriler"
-        for (n in names) {
-            val sel = (n == tab && !favOnly) || (n.startsWith("★") && favOnly)
+        for (n in Repo.tabs.keys.toList() + "★ Favoriler") {
+            val sel = if (n.startsWith("★")) favOnly else (!favOnly && n == tab)
             tabRow.addView(TextView(this).apply {
-                text = n; setTextColor(if (sel) Color.WHITE else 0xFFB0B8C4.toInt()); textSize = 14f
-                setPadding(dp(14), dp(8), dp(14), dp(8))
-                background = GradientDrawable().apply { cornerRadius = dp(18).toFloat(); setColor(if (sel) 0xFFE63946.toInt() else 0xFF1B212B.toInt()) }
+                text = n; textSize = 14f; setTextColor(if (sel) Color.WHITE else 0xFFB4BDCC.toInt())
+                typeface = if (sel) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+                setPadding(dp(16), dp(9), dp(16), dp(9))
+                background = round(if (sel) ACCENT else 0xFF1F2633.toInt(), 20)
                 setOnClickListener {
                     if (n.startsWith("★")) { favOnly = true; filter() } else { favOnly = false; tab = n; load() }
                     buildTabs()
@@ -88,15 +108,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun key(c: Channel) = c.url
-
     private fun filter() {
         val q = query.trim().lowercase()
-        val base = if (favOnly) {
-            Repo.tabs.keys.let { all }.filter { favs.contains(key(it)) }
-        } else all
+        val base = if (favOnly) all.filter { favs.contains(it.url) } else all
         shown = if (q.isEmpty()) base else base.filter { it.name.lowercase().contains(q) || it.group.lowercase().contains(q) }
-        status.text = if (all.isEmpty() && !favOnly) "Liste yüklenemedi. İnternet bağlantınızı kontrol edin." else "${shown.size} kanal"
+        status.text = when {
+            all.isEmpty() && !favOnly -> "Liste yüklenemedi. İnternet bağlantınızı kontrol edin."
+            favOnly && shown.isEmpty() -> "Henüz favori yok — kartlardaki ☆ simgesine dokunun."
+            else -> "${shown.size} kanal"
+        }
         adapter.notifyDataSetChanged()
     }
 
@@ -105,39 +125,49 @@ class MainActivity : AppCompatActivity() {
         startActivity(Intent(this, PlayerActivity::class.java).putExtra("pos", pos))
     }
 
-    inner class VH(v: View, val logo: ImageView, val name: TextView, val grp: TextView, val star: TextView) : RecyclerView.ViewHolder(v)
+    inner class VH(v: View, val logo: ImageView, val letter: TextView, val name: TextView, val grp: TextView, val star: TextView) : RecyclerView.ViewHolder(v)
 
     inner class Adapter : RecyclerView.Adapter<VH>() {
         override fun onCreateViewHolder(p: ViewGroup, t: Int): VH {
-            val row = LinearLayout(this@MainActivity).apply {
-                orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(10), dp(8), dp(10), dp(8))
-                background = GradientDrawable().apply { cornerRadius = dp(10).toFloat(); setColor(0xFF161B22.toInt()) }
-                layoutParams = RecyclerView.LayoutParams(-1, -2).apply { bottomMargin = dp(6) }
+            val card = LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL; background = round(CARD, 16)
+                layoutParams = RecyclerView.LayoutParams(-1, -2).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) }
+                elevation = dp(2).toFloat()
             }
-            val logo = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setBackgroundColor(0xFF222A36.toInt()) }
-            val col = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL }
-            val name = TextView(this@MainActivity).apply { setTextColor(Color.WHITE); textSize = 15f; maxLines = 1 }
-            val grp = TextView(this@MainActivity).apply { setTextColor(0xFF8892A0.toInt()); textSize = 12f; maxLines = 1 }
-            col.addView(name); col.addView(grp)
-            val star = TextView(this@MainActivity).apply { textSize = 22f; setPadding(dp(10), 0, dp(4), 0) }
-            row.addView(logo, LinearLayout.LayoutParams(dp(52), dp(40)))
-            row.addView(col, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
-            row.addView(star)
-            return VH(row, logo, name, grp, star)
+            val top = FrameLayout(this@MainActivity).apply { background = round(0xFF222B3A.toInt(), 16) }
+            val logo = ImageView(this@MainActivity).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(18), dp(14), dp(18), dp(14)) }
+            val letter = TextView(this@MainActivity).apply { gravity = Gravity.CENTER; setTextColor(Color.WHITE); textSize = 30f; typeface = Typeface.DEFAULT_BOLD }
+            val live = TextView(this@MainActivity).apply {
+                text = "● CANLI"; setTextColor(Color.WHITE); textSize = 10f; typeface = Typeface.DEFAULT_BOLD
+                setPadding(dp(7), dp(3), dp(7), dp(3)); background = round(ACCENT, 8)
+            }
+            val star = TextView(this@MainActivity).apply { textSize = 22f; setPadding(dp(10), dp(4), dp(10), dp(4)) }
+            top.addView(letter, FrameLayout.LayoutParams(-1, -1))
+            top.addView(logo, FrameLayout.LayoutParams(-1, -1))
+            top.addView(live, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(dp(8), dp(8), 0, 0) })
+            top.addView(star, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END))
+            card.addView(top, LinearLayout.LayoutParams(-1, dp(86)))
+            val name = TextView(this@MainActivity).apply { setTextColor(Color.WHITE); textSize = 14f; maxLines = 1; typeface = Typeface.DEFAULT_BOLD; ellipsize = android.text.TextUtils.TruncateAt.END }
+            val grp = TextView(this@MainActivity).apply { setTextColor(MUTED); textSize = 11f; maxLines = 1 }
+            val info = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(8), dp(12), dp(10)) }
+            info.addView(name); info.addView(grp)
+            card.addView(info)
+            return VH(card, logo, letter, name, grp, star)
         }
 
         override fun getItemCount() = shown.size
 
         override fun onBindViewHolder(h: VH, i: Int) {
             val c = shown[i]
-            h.name.text = c.name
-            h.grp.text = c.group
+            h.name.text = c.name.replace(Regex("""\s*\(\d+p\)|\s*\[.*?]"""), "")
+            h.grp.text = c.group.ifEmpty { "Canlı yayın" }
+            h.letter.text = c.name.firstOrNull { it.isLetterOrDigit() }?.uppercase() ?: "TV"
+            h.letter.setTextColor(palette[Math.abs(c.name.hashCode()) % palette.size])
             Logos.load(c.logo, h.logo)
-            fun paint() { val f = favs.contains(key(c)); h.star.text = if (f) "★" else "☆"; h.star.setTextColor(if (f) 0xFFFFC107.toInt() else 0xFF6B7584.toInt()) }
+            fun paint() { val f = favs.contains(c.url); h.star.text = if (f) "★" else "☆"; h.star.setTextColor(if (f) 0xFFFFC107.toInt() else 0xFFAAB3C2.toInt()) }
             paint()
             h.star.setOnClickListener {
-                if (favs.contains(key(c))) favs.edit().remove(key(c)).apply() else favs.edit().putString(key(c), c.name).apply()
+                if (favs.contains(c.url)) favs.edit().remove(c.url).apply() else favs.edit().putString(c.url, c.name).apply()
                 paint(); if (favOnly) filter()
             }
             h.itemView.setOnClickListener { open(h.bindingAdapterPosition) }

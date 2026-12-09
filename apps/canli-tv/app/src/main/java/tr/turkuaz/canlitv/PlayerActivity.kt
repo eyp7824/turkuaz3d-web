@@ -38,11 +38,15 @@ class PlayerActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         view = PlayerView(this).apply { useController = true; controllerShowTimeoutMs = 3000; setShowNextButton(true); setShowPreviousButton(true) }
-        info = TextView(this).apply { setTextColor(Color.WHITE); textSize = 16f; setPadding(40, 40, 40, 10); setShadowLayer(6f, 0f, 0f, Color.BLACK) }
+        info = TextView(this).apply {
+            setTextColor(Color.WHITE); textSize = 18f; typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setPadding(48, 36, 48, 90); setShadowLayer(8f, 0f, 0f, Color.BLACK)
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0xCC000000.toInt(), 0x00000000))
+        }
         msg = TextView(this).apply { setTextColor(Color.WHITE); textSize = 15f; gravity = Gravity.CENTER; setPadding(60, 0, 60, 0) }
-        spin = ProgressBar(this)
+        spin = ProgressBar(this).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(0xFFFF3B4E.toInt()) }
         root.addView(view, FrameLayout.LayoutParams(-1, -1))
-        root.addView(info, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START))
+        root.addView(info, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
         root.addView(spin, FrameLayout.LayoutParams(-2, -2, Gravity.CENTER))
         root.addView(msg, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         setContentView(root)
@@ -64,7 +68,7 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun play() {
         val ch = playlist.getOrNull(pos) ?: return
-        info.text = "${ch.name}   (${pos + 1}/${playlist.size})"
+        info.text = "🔴 ${ch.name}   ·   ${pos + 1}/${playlist.size}"
         msg.text = ""; spin.visibility = View.VISIBLE
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
