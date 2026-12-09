@@ -113,11 +113,6 @@ class PlayerActivity : AppCompatActivity() {
     /** Sağlık kontrolünde çalışan adres önce; sonra yedekler; ilk adres için ayrıca VLC kimliği. */
     private fun start() {
         val ch = playlist.getOrNull(pos) ?: return
-        Repo.webPages[ch.tvgId.substringBefore("@")]?.let { page ->
-            // Bu kanalın sunucusu yalnızca kendi sitesinin oynatıcısını kabul ediyor
-            startActivity(android.content.Intent(this, WebPlayerActivity::class.java).putExtra("page", page).putExtra("name", ch.name))
-            finish(); return
-        }
         info.text = "🔴 ${ch.name}   ·   ${pos + 1}/${playlist.size}"
         val best = Health.best(this, ch)
         val order = listOf(best) + ch.all.filter { it.url != best.url }
@@ -130,8 +125,16 @@ class PlayerActivity : AppCompatActivity() {
         for (sx in order.drop(1)) { t += Try(sx, sx.userAgent ?: Http.UA, 1); t += Try(sx, VLC, 1) }
         for (m in ms.drop(2)) t += Try(order[0], order[0].userAgent ?: Http.UA, m)
         t += Try(order[0], VLC, 1)
-        tries = t.take(14); allErr.clear(); attempt = 0; lastError = ""
+        tries = (if (Repo.webPages.containsKey(ch.tvgId.substringBefore("@"))) t.filter { it.mode <= 2 }.take(3) else t.take(14)); allErr.clear(); attempt = 0; lastError = ""
         play()
+    }
+
+    /** Sunucusu yalnızca kendi sitesinin oynatıcısını kabul eden kanallar için son çare. */
+    private fun openWebFallback(): Boolean {
+        val ch = playlist.getOrNull(pos) ?: return false
+        val page = Repo.webPages[ch.tvgId.substringBefore("@")] ?: return false
+        startActivity(android.content.Intent(this, WebPlayerActivity::class.java).putExtra("page", page).putExtra("name", ch.name))
+        finish(); return true
     }
 
     private fun play() {
@@ -158,6 +161,7 @@ class PlayerActivity : AppCompatActivity() {
                 }
                 lastError = detay; allErr[tries[attempt].src.url.substringAfter("://").take(38)] = detay.replace("ERROR_CODE_IO_","").replace("ERROR_CODE_",""); log("HATA $detay · ${e.cause?.javaClass?.simpleName} ${e.cause?.message?.take(80)}")
                 if (attempt + 1 < tries.size) { attempt++; view.post { play() }; return }
+                if (openWebFallback()) return
                 spin.visibility = View.GONE
                 msg.text = "Bu kanal açılamadı.\n" + allErr.entries.joinToString("\n") { it.key + "\n → " + it.value } + "\nÖnceki/sonraki düğmesiyle başka kanala geçebilirsiniz."
             }
@@ -184,7 +188,7 @@ class PlayerActivity : AppCompatActivity() {
         } }
         handler.postDelayed(tick, 3000)
         handler.postDelayed({
-            if (myToken == token && !gotFrame && attempt + 1 < tries.size) { log("9 sn kare yok → sıradaki yöntem"); attempt++; play() }
+            if (myToken == token && !gotFrame) { if (attempt + 1 < tries.size) { log("9 sn kare yok → sıradaki yöntem"); attempt++; play() } else openWebFallback() }
         }, 9000)
     }
 

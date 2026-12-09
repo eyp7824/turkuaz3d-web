@@ -16,11 +16,7 @@ object Repo {
 
     /** Elle eklenen ek adaylar (kanal kimliği -> adresler). Çalışmıyorsa sağlık kontrolü eler. */
     private val extra = mapOf(
-        "CNNTurk.tr" to listOf(
-            Src("https://live.duhnet.tv//S2/HLS_LIVE/cnnturknp/playlist.m3u8", null, "https://www.cnnturk.com/"),
-            Src("https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8", null, "https://www.cnnturk.com/"),
-            Src("https://live.duhnet.tv/S2/HLS_LIVE/cnnturk/playlist.m3u8", null, "https://www.cnnturk.com/")
-        )
+        "CNNTurk.tr" to listOf(Src("https://mn-nl.mncdn.com/blutv_cnnturk/smil:cnnturk_sd.smil/playlist.m3u8"))
     )
 
     /** Yayını yalnızca resmî sayfasındaki oynatıcıyla açılan kanallar (kanal kimliği -> sayfa). */
