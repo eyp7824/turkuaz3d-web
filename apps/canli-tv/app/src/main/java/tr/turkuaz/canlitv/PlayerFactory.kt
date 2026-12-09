@@ -23,7 +23,7 @@ object PlayerFactory {
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(if (small) 15000 else 8000).setReadTimeoutMs(if (small) 25000 else 10000)
             .setUserAgent(ua ?: src.userAgent ?: Http.UA)
-        src.referrer?.let { http.setDefaultRequestProperties(mapOf("Referer" to it)) }
+        src.referrer?.let { http.setDefaultRequestProperties(mapOf("Referer" to it, "Origin" to it.trimEnd('/'))) }
         val meter = DefaultBandwidthMeter.Builder(ctx).setInitialBitrateEstimate(if (small) 4_000_000L else 12_000_000L).build()
         val load = (if (small) DefaultLoadControl.Builder().setBufferDurationsMs(4_000, 12_000, 1_500, 3_000)
                     else DefaultLoadControl.Builder().setBufferDurationsMs(20_000, 60_000, 1_200, 2_500))

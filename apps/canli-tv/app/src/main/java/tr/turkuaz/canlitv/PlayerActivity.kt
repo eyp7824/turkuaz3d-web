@@ -51,6 +51,7 @@ class PlayerActivity : AppCompatActivity() {
     private val dbgLines = ArrayDeque<String>()
     private fun log(m: String) { runOnUiThread { dbgLines.addLast(m); while (dbgLines.size > 14) dbgLines.removeFirst(); dbg.text = dbgLines.takeLast(9).joinToString("\n"); getSharedPreferences("dbg", MODE_PRIVATE).edit().putString("log", (playlist.getOrNull(pos)?.name ?: "") + "\n" + dbgLines.joinToString("\n")).apply() } }
     private var pos = 0
+    private val allErr = ArrayList<String>()
     private var tries: List<Try> = emptyList()
     private var attempt = 0
     private var lastError = ""
@@ -118,10 +119,13 @@ class PlayerActivity : AppCompatActivity() {
         val t = ArrayList<Try>()
         // aynı adres için 4 farklı oynatma yöntemi (kare gelmezse otomatik geçilir), sonra yedek adresler
         val vm = Health.mode(this, ch)
-        for (m in listOf(vm) + (0..6).filter { it != vm }) t += Try(order[0], order[0].userAgent ?: Http.UA, m)
-        for (sx in order.drop(1)) t += Try(sx, sx.userAgent ?: Http.UA, 1)
+        val ms = listOf(vm) + (0..6).filter { it != vm }
+        // önce ilk adres için 2 yöntem, sonra yedek adresler, sonra kalan yöntemler
+        for (m in ms.take(2)) t += Try(order[0], order[0].userAgent ?: Http.UA, m)
+        for (sx in order.drop(1)) { t += Try(sx, sx.userAgent ?: Http.UA, 1); t += Try(sx, VLC, 1) }
+        for (m in ms.drop(2)) t += Try(order[0], order[0].userAgent ?: Http.UA, m)
         t += Try(order[0], VLC, 1)
-        tries = t.take(12); attempt = 0; lastError = ""
+        tries = t.take(14); allErr.clear(); attempt = 0; lastError = ""
         play()
     }
 
@@ -147,10 +151,10 @@ class PlayerActivity : AppCompatActivity() {
                     if (c is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) { detay += " · HTTP ${c.responseCode}"; break }
                     c = c.cause
                 }
-                lastError = detay; log("HATA $detay · ${e.cause?.javaClass?.simpleName} ${e.cause?.message?.take(80)}")
+                lastError = detay; allErr += "${attempt + 1}) ${tries[attempt].src.url.substringAfter("://").take(34)} y${tries[attempt].mode}: ${detay}"; log("HATA $detay · ${e.cause?.javaClass?.simpleName} ${e.cause?.message?.take(80)}")
                 if (attempt + 1 < tries.size) { attempt++; view.post { play() }; return }
                 spin.visibility = View.GONE
-                msg.text = "Bu kanal açılamadı.\n($detay)\nÖnceki/sonraki düğmesiyle başka kanala geçebilirsiniz."
+                msg.text = "Bu kanal açılamadı.\n" + allErr.takeLast(6).joinToString("\n") + "\nÖnceki/sonraki düğmesiyle başka kanala geçebilirsiniz."
             }
         })
         p.addAnalyticsListener(object : AnalyticsListener {
