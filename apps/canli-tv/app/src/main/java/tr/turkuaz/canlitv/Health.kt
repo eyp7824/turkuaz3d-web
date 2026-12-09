@@ -11,7 +11,7 @@ object Health {
     private const val OK_TTL = 3 * 3600_000L
     private const val DEAD_TTL = 30 * 60_000L
 
-    private fun prefs(c: Context) = c.getSharedPreferences("health3", Context.MODE_PRIVATE)
+    private fun prefs(c: Context) = c.getSharedPreferences("health4", Context.MODE_PRIVATE)
 
     /** Kanal için bilinen sonuç: null=bilinmiyor, true=çalışıyor, false=çalışmıyor */
     fun status(c: Context, ch: Channel): Boolean? {
@@ -107,9 +107,11 @@ object Health {
             if (win == null) {
                 // ana liste olmadan doğrudan video listesi, sonra sessiz video
                 val v = variantOf(first)
-                if (v != null && Probe.play(c, v, 1) == null) win = v to 1
-                else if (Probe.play(c, first, 4) == null) win = first to 4
-                else if (v != null && Probe.play(c, v, 4) == null) win = v to 4
+                val tries = ArrayList<Pair<Src, Int>>()
+                tries += first to 5; tries += first to 6
+                if (v != null) { tries += v to 1; tries += v to 5; tries += v to 6 }
+                tries += first to 4
+                for ((s2, m2) in tries) { if (Probe.play(c, s2, m2) == null) { win = s2 to m2; break } }
             }
             val now = System.currentTimeMillis()
             synchronized(p) { p.edit().putString(ch.url, if (win != null) "$now|ok|${win.first.url}|${win.second}" else "$now|dead|${reason.replace("|", "/")}").apply() }

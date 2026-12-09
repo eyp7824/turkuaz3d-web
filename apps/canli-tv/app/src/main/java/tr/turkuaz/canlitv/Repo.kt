@@ -16,7 +16,10 @@ object Repo {
 
     /** Elle eklenen ek adaylar (kanal kimliği -> adresler). Çalışmıyorsa sağlık kontrolü eler. */
     private val extra = mapOf(
-        "CNNTurk.tr" to listOf("https://live.duhnet.tv/S2/HLS_LIVE/cnnturk/playlist.m3u8")
+        "CNNTurk.tr" to listOf(
+            Src("https://live.duhnet.tv/S2/HLS_LIVE/cnnturknp/playlist.m3u8", null, "https://www.cnnturk.com/"),
+            Src("https://live.duhnet.tv/S2/HLS_LIVE/cnnturk/playlist.m3u8", null, "https://www.cnnturk.com/")
+        )
     )
 
     private fun key(f: String) = "pl_" + f.replace('/', '_')
@@ -66,7 +69,7 @@ object Repo {
                 }
             }
         } catch (e: Exception) {}
-        for ((k, v) in extra) m.getOrPut(k) { ArrayList() }.addAll(v.map { Src(it) })
+        for ((k, v) in extra) m.getOrPut(k) { ArrayList() }.addAll(v)
         altMap = m
         return m
     }

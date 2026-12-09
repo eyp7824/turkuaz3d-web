@@ -15,10 +15,10 @@ import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 /** Hem ekrandaki oynatıcı hem gizli test oynatıcısı aynı ayarları kullanır.
  *  mod 0: HLS hızlı başlangıç, 1: HLS normal, 2: küçük tampon + uzun zaman aşımı, 3: yazılım çözücü + küçük tampon */
 object PlayerFactory {
-    val modeNames = listOf("HLS hızlı", "HLS normal", "Küçük tampon", "Yazılım çözücü", "Sessiz video")
+    val modeNames = listOf("HLS hızlı", "HLS normal", "Küçük tampon", "Yazılım çözücü", "Sessiz video", "Baştan oynat", "Baştan + sessiz")
 
     fun create(ctx: Context, src: Src, ua: String?, mode: Int): ExoPlayer {
-        val small = mode in 2..4
+        val small = mode in 2..6
         val http = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(if (small) 15000 else 8000).setReadTimeoutMs(if (small) 25000 else 10000)
@@ -30,7 +30,7 @@ object PlayerFactory {
             .setPrioritizeTimeOverSizeThresholds(true).build()
         val sel = DefaultTrackSelector(ctx).also {
             it.parameters = it.buildUponParameters().setAllowVideoMixedMimeTypeAdaptiveness(true)
-                .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_AUDIO, mode == 4).build()
+                .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_AUDIO, mode == 4 || mode == 6).build()
         }
         val rf = DefaultRenderersFactory(ctx).setEnableDecoderFallback(true)
         if (mode == 3) rf.setMediaCodecSelector { mime, secure, tunneling ->
@@ -41,6 +41,7 @@ object PlayerFactory {
             .setMediaSourceFactory(DefaultMediaSourceFactory(http)).build()
         val item = MediaItem.fromUri(src.url)
         if (mode == 0) p.setMediaSource(HlsMediaSource.Factory(http).setAllowChunklessPreparation(true).createMediaSource(item))
+        else if (mode >= 5) p.setMediaItem(item, 0L)   // canlı pencerenin başından başla (saat farkı sorunlarına karşı)
         else p.setMediaItem(item)
         return p
     }
