@@ -28,7 +28,7 @@ object Health {
     /** Çalıştığı doğrulanan adres (yoksa asıl adres) */
     fun best(c: Context, ch: Channel): Src {
         val v = prefs(c).getString(ch.url, null)?.split("|")
-        val w = v?.getOrNull(2)
+        val w = if (v?.getOrNull(1) == "ok") v.getOrNull(2) else null
         if (w == null) return ch.primary
         return ch.all.firstOrNull { it.url == w } ?: Src(w, ch.primary.userAgent, ch.primary.referrer)
     }
