@@ -51,7 +51,7 @@ class PlayerActivity : AppCompatActivity() {
     private val dbgLines = ArrayDeque<String>()
     private fun log(m: String) { runOnUiThread { dbgLines.addLast(m); while (dbgLines.size > 14) dbgLines.removeFirst(); dbg.text = dbgLines.takeLast(9).joinToString("\n"); getSharedPreferences("dbg", MODE_PRIVATE).edit().putString("log", (playlist.getOrNull(pos)?.name ?: "") + "\n" + dbgLines.joinToString("\n")).apply() } }
     private var pos = 0
-    private val allErr = ArrayList<String>()
+    private val allErr = LinkedHashMap<String, String>()
     private var tries: List<Try> = emptyList()
     private var attempt = 0
     private var lastError = ""
@@ -151,10 +151,10 @@ class PlayerActivity : AppCompatActivity() {
                     if (c is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException) { detay += " · HTTP ${c.responseCode}"; break }
                     c = c.cause
                 }
-                lastError = detay; allErr += "${attempt + 1}) ${tries[attempt].src.url.substringAfter("://").take(34)} y${tries[attempt].mode}: ${detay}"; log("HATA $detay · ${e.cause?.javaClass?.simpleName} ${e.cause?.message?.take(80)}")
+                lastError = detay; allErr[tries[attempt].src.url.substringAfter("://").take(38)] = detay.replace("ERROR_CODE_IO_","").replace("ERROR_CODE_",""); log("HATA $detay · ${e.cause?.javaClass?.simpleName} ${e.cause?.message?.take(80)}")
                 if (attempt + 1 < tries.size) { attempt++; view.post { play() }; return }
                 spin.visibility = View.GONE
-                msg.text = "Bu kanal açılamadı.\n" + allErr.takeLast(6).joinToString("\n") + "\nÖnceki/sonraki düğmesiyle başka kanala geçebilirsiniz."
+                msg.text = "Bu kanal açılamadı.\n" + allErr.entries.joinToString("\n") { it.key + "\n → " + it.value } + "\nÖnceki/sonraki düğmesiyle başka kanala geçebilirsiniz."
             }
         })
         p.addAnalyticsListener(object : AnalyticsListener {
