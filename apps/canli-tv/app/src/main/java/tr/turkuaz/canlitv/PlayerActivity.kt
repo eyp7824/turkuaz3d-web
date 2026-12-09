@@ -118,7 +118,7 @@ class PlayerActivity : AppCompatActivity() {
         val t = ArrayList<Try>()
         // aynı adres için 4 farklı oynatma yöntemi (kare gelmezse otomatik geçilir), sonra yedek adresler
         val vm = Health.mode(this, ch)
-        for (m in listOf(vm) + (0..3).filter { it != vm }) t += Try(order[0], order[0].userAgent ?: Http.UA, m)
+        for (m in listOf(vm) + (0..4).filter { it != vm }) t += Try(order[0], order[0].userAgent ?: Http.UA, m)
         for (sx in order.drop(1)) t += Try(sx, sx.userAgent ?: Http.UA, 1)
         t += Try(order[0], VLC, 1)
         tries = t.take(9); attempt = 0; lastError = ""

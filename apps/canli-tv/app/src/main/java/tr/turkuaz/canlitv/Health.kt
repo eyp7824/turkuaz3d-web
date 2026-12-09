@@ -11,7 +11,7 @@ object Health {
     private const val OK_TTL = 3 * 3600_000L
     private const val DEAD_TTL = 30 * 60_000L
 
-    private fun prefs(c: Context) = c.getSharedPreferences("health2", Context.MODE_PRIVATE)
+    private fun prefs(c: Context) = c.getSharedPreferences("health3", Context.MODE_PRIVATE)
 
     /** Kanal için bilinen sonuç: null=bilinmiyor, true=çalışıyor, false=çalışmıyor */
     fun status(c: Context, ch: Channel): Boolean? {
@@ -29,7 +29,27 @@ object Health {
     fun best(c: Context, ch: Channel): Src {
         val v = prefs(c).getString(ch.url, null)?.split("|")
         val w = v?.getOrNull(2)
-        return ch.all.firstOrNull { it.url == w } ?: ch.primary
+        if (w == null) return ch.primary
+        return ch.all.firstOrNull { it.url == w } ?: Src(w, ch.primary.userAgent, ch.primary.referrer)
+    }
+
+    /** Ana listede ayrı ses grubu vb. sorun çıkarsa doğrudan en iyi video listesini dener. */
+    fun variantOf(s: Src): Src? = try {
+        val (base, b) = Http.get(s.url, s.userAgent, s.referrer, 120_000)
+        val lines = String(b, Charsets.ISO_8859_1).lines().map { it.trim() }
+        var best: String? = null; var bw = -1L
+        for (i in lines.indices) if (lines[i].startsWith("#EXT-X-STREAM-INF")) {
+            val bwv = Regex("BANDWIDTH=(\\d+)").find(lines[i])?.groupValues?.get(1)?.toLongOrNull() ?: 0
+            val u = lines.drop(i + 1).firstOrNull { it.isNotEmpty() && !it.startsWith("#") }
+            if (u != null && bwv > bw) { bw = bwv; best = URL(URL(base), u).toString() }
+        }
+        best?.let { Src(it, s.userAgent, s.referrer) }
+    } catch (e: Exception) { null }
+
+    /** Sebebi bilinen çalışmayan kanallar (hata ayıklama için) */
+    fun reasons(c: Context, list: List<Channel>): List<String> = list.mapNotNull { ch ->
+        val p = prefs(c).getString(ch.url, null)?.split("|", limit = 3)
+        if (p?.getOrNull(1) == "dead" && !p.getOrNull(2).isNullOrEmpty()) "${ch.name}: ${p[2]}" else null
     }
 
     /** Doğrulanan oynatma yöntemi (bilinmiyorsa 1) */
@@ -74,13 +94,25 @@ object Health {
         val pool2 = Executors.newFixedThreadPool(3)
         for ((ch, first) in netOk.toList()) pool2.execute {
             var win: Pair<Src, Int>? = null
+            var reason = ""
             val order = listOf(first) + ch.all.filter { it.url != first.url }
             loop@ for ((i, s) in order.withIndex()) {
                 val modes = if (i == 0) intArrayOf(1, 2, 0, 3) else intArrayOf(1, 2)
-                for (m in modes) { if (Probe.play(c, s, m)) { win = s to m; break@loop } }
+                for (m in modes) {
+                    val r = Probe.play(c, s, m)
+                    if (r == null) { win = s to m; break@loop }
+                    if (i == 0 && m == 1) reason = r
+                }
+            }
+            if (win == null) {
+                // ana liste olmadan doğrudan video listesi, sonra sessiz video
+                val v = variantOf(first)
+                if (v != null && Probe.play(c, v, 1) == null) win = v to 1
+                else if (Probe.play(c, first, 4) == null) win = first to 4
+                else if (v != null && Probe.play(c, v, 4) == null) win = v to 4
             }
             val now = System.currentTimeMillis()
-            synchronized(p) { p.edit().putString(ch.url, if (win != null) "$now|ok|${win.first.url}|${win.second}" else "$now|dead").apply() }
+            synchronized(p) { p.edit().putString(ch.url, if (win != null) "$now|ok|${win.first.url}|${win.second}" else "$now|dead|${reason.replace("|", "/")}").apply() }
             if (win != null) good.incrementAndGet()
             progress(2, d2.incrementAndGet(), netOk.size, good.get())
         }

@@ -16,8 +16,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 object Probe {
     private val main = Handler(Looper.getMainLooper())
 
-    fun play(ctx: Context, src: Src, mode: Int, timeoutMs: Long = 14000): Boolean {
+    fun play(ctx: Context, src: Src, mode: Int, timeoutMs: Long = 14000): String? {
         val ok = AtomicBoolean(false)
+        val why = java.util.concurrent.atomic.AtomicReference<String>("zaman aşımı")
         val done = CountDownLatch(1)
         var player: ExoPlayer? = null
         var tex: SurfaceTexture? = null
@@ -37,13 +38,30 @@ object Probe {
                 p.volume = 0f
                 p.addListener(object : Player.Listener {
                     override fun onRenderedFirstFrame() { ok.set(true); done.countDown() }
-                    override fun onPlayerError(e: PlaybackException) { done.countDown() }
+                    override fun onPlayerError(e: PlaybackException) { why.set(e.errorCodeName + " " + (e.cause?.message ?: "").take(60)); done.countDown() }
                 })
                 p.prepare(); p.playWhenReady = true
                 main.postDelayed(poll, 1500)
             } catch (e: Exception) { done.countDown() }
         }
         done.await(timeoutMs, TimeUnit.MILLISECONDS)
+        if (!ok.get()) {
+            val snap = CountDownLatch(1)
+            main.post {
+                try {
+                    val p = player
+                    if (p != null) {
+                        val g = p.currentTracks.groups.joinToString(",") { gr ->
+                            val f = if (gr.length > 0) gr.getTrackFormat(0) else null
+                            "${gr.type}:${f?.sampleMimeType}:" + (if (gr.isSupported) "destekli" else "DESTEKSİZ") + (if (gr.isSelected) "+" else "-")
+                        }
+                        why.set(why.get() + " | durum=${p.playbackState} konum=${p.currentPosition}ms tamp=${p.bufferedPosition}ms iz=[$g]")
+                    }
+                } catch (_: Exception) {}
+                snap.countDown()
+            }
+            snap.await(2, TimeUnit.SECONDS)
+        }
         val fin = CountDownLatch(1)
         main.post {
             main.removeCallbacks(poll)
@@ -52,6 +70,6 @@ object Probe {
             fin.countDown()
         }
         fin.await(3, TimeUnit.SECONDS)
-        return ok.get()
+        return if (ok.get()) null else why.get()
     }
 }
