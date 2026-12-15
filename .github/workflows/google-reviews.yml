@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: google-business-reviews
@@ -35,6 +36,8 @@ jobs:
         run: echo '::warning::Google review update failed; previous published reviews were preserved.'
       - name: Update public review data if changed
         if: steps.download.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -f data/google-reviews.json ]; then
             git add data/google-reviews.json
@@ -44,5 +47,8 @@ jobs:
                   -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
                   commit -m 'Update public Google reviews'
               git push
+              # Pushes made with GITHUB_TOKEN do not trigger the push-based Pages
+              # workflow, so start the site publish explicitly.
+              gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"
             fi
           fi
