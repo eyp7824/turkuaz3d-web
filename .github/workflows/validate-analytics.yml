@@ -6,7 +6,7 @@ on:
       - 'analytics-worker/**'
       - 'assets/analytics-admin.js'
       - 'assets/visit-tracker.js'
-      - 'yonetim/index.html'
+      - 'yonetim/**'
       - '.github/workflows/validate-analytics.yml'
   workflow_dispatch:
 permissions:
@@ -46,7 +46,13 @@ jobs:
           assert isinstance(data.get('enabled'),bool)
           assert not data['enabled'] or data.get('worker','').startswith('https://turkuaz3d-analytics.'), 'Analytics Worker URL must be real and HTTPS'
           admin=pathlib.Path('yonetim/index.html').read_text()
-          assert 'assets/analytics-admin.js' in admin
-          assert "localStorage.getItem('t3-session-token')" in admin
-          print('Frontend integration valid; Cloudflare Worker connection configured')
+          enc=json.loads(pathlib.Path('yonetim/panel.enc').read_text())
+          # The gate must stay in place and the panel payload must stay encrypted.
+          assert 'id="loginGate"' in admin and "fetch('panel.enc'" in admin
+          edata=enc.get('data') or ''
+          elen=sum(len(x) for x in edata) if isinstance(edata,list) else len(edata)
+          assert enc.get('v')==1 and enc.get('salt') and enc.get('iv') and elen>1000
+          for marker in ['data-view="dashboard"','assets/analytics-admin.js',"t3-session-token"]:
+            assert marker not in admin, 'Panel plaintext leaked into index.html: '+marker
+          print('Frontend integration valid; encrypted panel and Cloudflare Worker connection configured')
           PY
