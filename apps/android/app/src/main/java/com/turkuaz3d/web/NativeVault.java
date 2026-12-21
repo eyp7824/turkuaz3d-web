@@ -22,7 +22,7 @@ public final class NativeVault {
     private static final String PREFS = "turkuaz_native_credentials_v1";
     private NativeVault() {}
     private static boolean slotOk(String slot) {
-        return "analytics".equals(slot) || "github".equals(slot);
+        return "analytics".equals(slot) || "github".equals(slot) || "login".equals(slot);
     }
     private static SecretKey secret() throws Exception {
         KeyStore store = KeyStore.getInstance("AndroidKeyStore");

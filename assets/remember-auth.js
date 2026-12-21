@@ -23,7 +23,7 @@
   if (android) android.onmessage = receive;
   else if (windows) windows.addEventListener('message', receive);
   function request(action, slot, value) {
-    if (!channel || !['github', 'analytics'].includes(slot)) return Promise.resolve({ok:false,value:''});
+    if (!channel || !['github', 'analytics', 'login'].includes(slot)) return Promise.resolve({ok:false,value:''});
     return new Promise(resolve => {
       const id = ++serial;
       pending.set(id, resolve);
