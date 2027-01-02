@@ -1,0 +1,48 @@
+name: SEO iç bağlantıları
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add internal links
+        run: |
+          python3 - <<'PY'
+          import io
+          def patch(path, pairs):
+              s = io.open(path, encoding='utf-8').read()
+              changed = False
+              for old, new in pairs:
+                  if old in s:
+                      s = s.replace(old, new)
+                      changed = True
+              if changed:
+                  io.open(path, 'w', encoding='utf-8').write(s)
+                  print('updated', path)
+          patch('index.html', [
+              ('<article class="svc-item"><h3><a href="/hizmetler/ozel-parca-uretimi/">Özel Parça ve Aparat Üretimi</a></h3><p>Ölçüye özel tutucu, bağlantı, kapak ve aparat parçaları.</p></article>', '<article class="svc-item"><h3><a href="/hizmetler/ozel-parca-uretimi/">Özel Parça ve Aparat Üretimi</a></h3><p>Ölçüye özel tutucu, bağlantı, kapak ve aparat parçaları. Örnekler: <a href="/hizmetler/kanepe-ayagi-aparati/">kanepe ayağı aparatı</a> ve <a href="/hizmetler/cokgen-vazo-kalibi/">çokgenli vazo kalıbı</a>.</p></article>'),
+          ])
+          patch('hizmetler/ozel-parca-uretimi/index.html', [
+              ('<a href="/hizmetler/ozel-parca-uretimi/">Özel Parça</a></div></div>', '<a href="/hizmetler/ozel-parca-uretimi/">Özel Parça</a><a href="/hizmetler/kanepe-ayagi-aparati/">Kanepe Ayağı Aparatı</a><a href="/hizmetler/cokgen-vazo-kalibi/">Çokgenli Vazo Kalıbı</a></div></div>'),
+              ('Fason 3D baskı</a> · <a href="/blog/">Teknik bilgi rehberi</a></p>', 'Fason 3D baskı</a> · <a href="/hizmetler/kanepe-ayagi-aparati/">kanepe ayağı aparatı</a> · <a href="/hizmetler/cokgen-vazo-kalibi/">çokgenli vazo kalıbı</a> · <a href="/blog/">Teknik bilgi rehberi</a></p>'),
+          ])
+          patch('hizmetler/kanepe-ayagi-aparati/index.html', [
+              ('<a href="/hizmetler/fason-3d-baski/">fason 3D baskı</a> sayfalarına bakın.</p>', '<a href="/hizmetler/fason-3d-baski/">fason 3D baskı</a> sayfalarına bakın. Başka bir özel parça örneği için <a href="/hizmetler/cokgen-vazo-kalibi/">çokgenli vazo kalıbı</a> sayfasına göz atabilirsiniz.</p>'),
+          ])
+          patch('hizmetler/cokgen-vazo-kalibi/index.html', [
+              ('<a href="/hizmetler/fason-3d-baski/">fason 3D baskı</a> ya da <a href="/hizmetler/ozel-parca-uretimi/">özel parça üretimi</a> sayfalarına bakın.</p>', '<a href="/hizmetler/fason-3d-baski/">fason 3D baskı</a> ya da <a href="/hizmetler/ozel-parca-uretimi/">özel parça üretimi</a> sayfalarına bakın. Başka bir özel parça örneği için <a href="/hizmetler/kanepe-ayagi-aparati/">kanepe ayağı aparatı</a> sayfasına göz atabilirsiniz.</p>'),
+          ])
+          PY
+      - name: Commit changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --quiet; then
+            git add index.html hizmetler/ozel-parca-uretimi/index.html hizmetler/kanepe-ayagi-aparati/index.html hizmetler/cokgen-vazo-kalibi/index.html
+            git commit -m 'SEO: hizmet sayfalarina iç bağlantılar eklendi'
+            git push
+          fi
